@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logos/snsi-horizontal-blanco.png">
+    <img src="docs/logos/snsi-horizontal-color.png" alt="SNSI – San Nicolás Servicios de Ingeniería" width="420">
+  </picture>
+</p>
+
 # Agente de IA local con Python
 
 Guía paso a paso para construir un **agente de IA que se ejecuta en tu propio equipo**, sin servicios en la nube. Empieza con un flujo simple y llega a *Tool Calling*, una base de datos SQLite, tests automáticos y evaluación con *LLM-as-a-Judge*.
@@ -114,3 +121,5 @@ Queda un **fallo conocido**, marcado como `xfail`: ante un estado de pedido que 
 ## Licencia
 
 Este proyecto se distribuye bajo la licencia **MIT**. Ver [LICENSE](LICENSE).
+
+El logo de SNSI (carpeta `docs/logos/`) no está incluido en la licencia MIT y no puede usarse sin autorización.
