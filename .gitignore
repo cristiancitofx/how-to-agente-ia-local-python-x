@@ -1,0 +1,10 @@
+# Entorno virtual de Python
+venv/
+
+# Archivos generados por Python y pytest
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Base de datos: la crea 06_datos_reales.py la primera vez que se ejecuta
+tienda.db

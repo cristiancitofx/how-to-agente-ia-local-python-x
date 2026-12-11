@@ -1,0 +1,8 @@
+# Contratos y validación (todos los ejemplos)
+pydantic>=2.14
+
+# LM Studio (API compatible con OpenAI): todos los archivos .py
+openai>=3.66
+
+# Tests y evaluación (nivel 7)
+pytest>=9.2
