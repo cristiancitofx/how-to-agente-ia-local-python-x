@@ -72,7 +72,7 @@ Cuando un test falla, su mensaje empieza por el número del TODO que hay que rev
 | --- | --- | --- |
 | **[1]** | Leer el nivel en esta guía | – |
 | **[2]** | Completar los `TODO` del ejercicio, en orden | – |
-| **[3]** | Comprobar el código. Cada fallo indica qué TODO revisar. Cuando pase, guardar el avance con un commit | `pytest tests/test_nivel_01.py -v` y `git commit -am "nivel 1: TODO [1]"` |
+| **[3]** | Comprobar el código. Cada fallo indica qué TODO revisar. Cuando pase, guardar el avance con un commit | `pytest tests/test_nivel_01.py -v` y `git commit -am "nivel 1: TODO [1]"` (ver [Trabajar con git](#trabajar-con-git-guardar-comparar-y-empezar-de-nuevo)) |
 | **[4]** | Ejecutarlo con el modelo | `python ejercicios/01_agente_basico.py` |
 | **[5]** | Comparar con la solución | `solucion/01_agente_basico.py` |
 
@@ -165,6 +165,49 @@ tests/test_nivel_01.py::test_todo_2_herramienta_cliente_inexistente PASSED [100%
 ```
 
 (`4 deselected` son los tests de los TODO [3] y [4], que `-k` dejó fuera). Sin `-k`, el nivel completo da `4 failed, 4 passed`: los fallos son los de los TODO [3] y [4], y es lo esperado hasta completarlos.
+
+### Trabajar con git: guardar, comparar y empezar de nuevo
+
+El progreso se guarda en la rama de trabajo `mi-solucion` (se crea en el Paso 3) y `main` queda intacta como punto de partida. Todos los comandos se ejecutan desde la carpeta de la copia.
+
+| Paso | Qué hacer | Comando |
+| --- | --- | --- |
+| **[1]** | Crear la rama de trabajo (una sola vez, si no se creó en el Paso 3) | `git switch -c mi-solucion` |
+| **[2]** | Por cada TODO: completarlo, comprobarlo y guardar el avance | ver el ejemplo de abajo |
+| **[3]** | Subir la rama a GitHub (solo si la copia se hizo con la plantilla) | `git push -u origin mi-solucion` la primera vez; después basta `git push` |
+| **[4]** | Comparar con la solución, al terminar un nivel o si hay un atasco | `git diff --no-index ...` (ver abajo) |
+
+**Ejemplo del paso [2]**, con el TODO [1] del nivel 1:
+
+```bash
+pytest tests/test_nivel_01.py -v -k todo_1
+git commit -am "nivel 1: TODO [1] contrato"
+```
+
+El commit se hace solo cuando los tests del TODO pasan. Un commit por TODO deja un historial del progreso, que se ve con `git log --oneline`.
+
+**Comparar con la solución** (paso [4]):
+
+```bash
+git diff --no-index ejercicios/01_agente_basico.py solucion/01_agente_basico.py   # un nivel
+git diff --no-index ejercicios solucion                                           # todos
+```
+
+Las líneas con `-` son del ejercicio y las líneas con `+` son de la solución. Además del código, aparecen como diferencias la cabecera del ejercicio y los comentarios de los `TODO`, que la solución no tiene.
+
+**Empezar de nuevo.** Hay dos opciones:
+
+```bash
+# Opción A: un solo archivo vuelve a su estado original
+git restore --source main ejercicios/01_agente_basico.py
+
+# Opción B: una rama nueva desde cero (la rama anterior se conserva)
+git switch -c intento-2 main
+```
+
+Antes de la opción B, hay que guardar los cambios con un commit (o descartarlos con `git restore .`): git no cambia de rama si hay cambios sin guardar que se perderían.
+
+`venv/` y `tienda.db` (la base de datos del nivel 6) no se guardan en git: están en `.gitignore`.
 
 ## Archivos del proyecto
 
@@ -348,7 +391,7 @@ Por último, crear la **rama de trabajo**, donde se guardará el progreso de los
 git switch -c mi-solucion
 ```
 
-Cómo guardar cada avance con un commit, comparar con la solución o empezar de nuevo: ver *Trabaja con git* en el [README](README.md#trabaja-con-git).
+Cómo guardar cada avance con un commit, comparar con la solución o empezar de nuevo: ver [Trabajar con git](#trabajar-con-git-guardar-comparar-y-empezar-de-nuevo), al principio de esta guía.
 
 ---
 
