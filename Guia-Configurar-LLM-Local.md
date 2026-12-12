@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logos/snsi-horizontal-blanco.png">
+    <img src="docs/logos/snsi-horizontal-color.png" alt="SNSI – San Nicolás Servicios de Ingeniería" width="420">
+  </picture>
+</p>
+
 # Guía Práctica de Configuración LLM Local: parámetros y configuración en Ollama y LM Studio
 
 > Sin pretender profundizar demasiado en los conceptos, a continuación se explican los términos, parámetros y configuraciones que se usan habitualmente para correr modelos de lenguaje en equipos locales.
