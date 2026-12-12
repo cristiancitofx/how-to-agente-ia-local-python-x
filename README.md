@@ -37,7 +37,7 @@ La guía completa está en **[How-To-Agente-LLM-Local.md](How-To-Agente-LLM-Loca
 - **Parte 3 – El agente, nivel a nivel:** ocho niveles, cada uno con un concepto nuevo, resultados de pruebas reales, lecciones y su **ejercicio**.
 - **Parte 4 – Solución de problemas.**
 
-Guía complementaria: **[Guia-LLM-Locales-Ollama-LM-Studio.md](Guia-LLM-Locales-Ollama-LM-Studio.md)**. Explica los términos, parámetros de generación (temperatura, contexto…) y opciones de hardware que se usan al correr LLM locales, y dónde se configura cada uno en Ollama y en LM Studio. El proyecto solo usa LM Studio; esta guía sirve como referencia general.
+Guía complementaria: **[Guia-Configurar-LLM-Local.md](Guia-Configurar-LLM-Local.md)**. Explica los términos, parámetros de generación (temperatura, contexto…) y opciones de hardware que se usan al correr LLM locales, y dónde se configura cada uno en Ollama y en LM Studio. El proyecto solo usa LM Studio; esta guía sirve como referencia general.
 
 ## Cómo se usa
 
