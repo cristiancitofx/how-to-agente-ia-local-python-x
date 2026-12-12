@@ -47,18 +47,31 @@ solucion/     ← los mismos archivos, resueltos y probados contra LM Studio (el
 tests/        ← un test de verificación por nivel: dice qué TODO falta o está mal
 ```
 
-> **¿Qué es un TODO?** Del inglés *"to do"* ("por hacer"): es cada hueco del ejercicio, numerado `TODO [1]`, `TODO [2]`… Cada uno trae una explicación y una pista. Cuando un test falla, su mensaje empieza por el número del TODO que hay que revisar, por ejemplo:
->
-> ```text
-> E       Failed: TODO [1]: id_cliente no debe tener valor por defecto (quita el '= None')
-> ...
-> FAILED tests/test_nivel_02.py::test_todo_1_campo_obligatorio
-> ```
+### Qué es un TODO
+
+Del inglés *"to do"* ("por hacer"): es cada **hueco** que hay que completar en un ejercicio. Los huecos están numerados (`TODO [1]`, `TODO [2]`…) y cada uno trae un comentario con lo que hay que hacer y una pista. Un hueco tiene una de estas formas:
+
+| Lo que hay en el hueco | Qué significa | Qué hacer |
+| --- | --- | --- |
+| `pass` dentro de una clase | La clase está vacía: le faltan sus campos | Sustituir `pass` por los campos |
+| `raise NotImplementedError("Completa el TODO [n]")` | La función está sin terminar: el programa se detiene ahí con ese aviso | Sustituir esa línea por el código |
+| Un valor provisional (`client = None`, `TOOLS = []`) | Falta el valor de verdad | Cambiar el valor |
+| Solo el comentario del TODO | Falta añadir una o varias líneas | Escribir el código debajo del comentario |
+
+Tres reglas:
+
+- **No cambiar los nombres** de clases, funciones y variables: los tests los buscan por su nombre.
+- **Completar en orden:** un TODO puede usar el anterior.
+- Los comentarios del TODO se pueden dejar o borrar: no cambian nada.
+
+Cuando un test falla, su mensaje empieza por el número del TODO que hay que revisar (ver el ejemplo, más abajo).
+
+### Los pasos de cada nivel
 
 | Paso | Qué hacer | Comando (ejemplo del nivel 1) |
 | --- | --- | --- |
 | **[1]** | Leer el nivel en esta guía | – |
-| **[2]** | Completar los `TODO` del ejercicio, en orden. Cada uno trae una pista | – |
+| **[2]** | Completar los `TODO` del ejercicio, en orden | – |
 | **[3]** | Comprobar el código. Cada fallo indica qué TODO revisar | `pytest tests/test_nivel_01.py -v` |
 | **[4]** | Ejecutarlo con el modelo | `python ejercicios/01_agente_basico.py` |
 | **[5]** | Comparar con la solución | `solucion/01_agente_basico.py` |
@@ -69,14 +82,7 @@ tests/        ← un test de verificación por nivel: dice qué TODO falta o est
 
 ### Ejemplo: cómo completar un TODO
 
-Se usan los dos primeros TODO del nivel 1 (`ejercicios/01_agente_basico.py`). En los ejercicios, cada hueco tiene una de estas formas:
-
-| Lo que hay en el hueco | Qué significa | Qué hacer |
-| --- | --- | --- |
-| `pass` dentro de una clase | La clase está vacía: le faltan sus campos | Sustituir `pass` por los campos |
-| `raise NotImplementedError("Completa el TODO [n]")` | La función está sin terminar: el programa se detiene ahí con ese aviso | Sustituir esa línea por el código |
-| Un valor provisional (`client = None`, `TOOLS = []`) | Falta el valor de verdad | Cambiar el valor |
-| Solo el comentario del TODO | Falta añadir una o varias líneas | Escribir el código debajo del comentario |
+Los pasos [2] y [3] con los dos primeros TODO del nivel 1 (`ejercicios/01_agente_basico.py`). Se puede leer ahora y practicar cuando el entorno esté listo (*Parte 1*).
 
 **TODO [1], antes** (un `pass`):
 
@@ -126,12 +132,6 @@ def buscar_cliente(input_data):
 
     return clientes.get(input_data.id_cliente, "Cliente no encontrado")
 ```
-
-Tres reglas:
-
-- **No cambiar los nombres** de clases, funciones y variables (`BuscarClienteInput`, `buscar_cliente`…): los tests los buscan por su nombre.
-- **Completar en orden:** un TODO puede usar el anterior (el [2] recibe el contrato del [1]).
-- Los comentarios del TODO se pueden dejar o borrar: no cambian nada.
 
 **Comprobar solo esos TODO.** Con `-k` se ejecutan solo los tests cuyo nombre contiene ese texto:
 

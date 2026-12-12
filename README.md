@@ -47,13 +47,7 @@ solucion/     ← los mismos archivos, resueltos y probados contra LM Studio
 tests/        ← un test de verificación por nivel: te dice qué TODO falta o está mal
 ```
 
-> **¿Qué es un TODO?** Del inglés *"to do"* ("por hacer"): es cada hueco del ejercicio, numerado `TODO [1]`, `TODO [2]`… Cada uno trae una explicación y una pista. Cuando un test falla, su mensaje empieza por el número del TODO que hay que revisar, por ejemplo:
->
-> ```text
-> E       Failed: TODO [1]: id_cliente no debe tener valor por defecto (quita el '= None')
-> ...
-> FAILED tests/test_nivel_02.py::test_todo_1_campo_obligatorio
-> ```
+**¿Qué es un TODO?** Del inglés *"to do"* ("por hacer"): es cada hueco que hay que completar en un ejercicio, numerado `TODO [1]`, `TODO [2]`… Cada uno trae un comentario con lo que hay que hacer y una pista. Se completan en orden y sin cambiar los nombres de clases, funciones y variables, porque los tests los buscan por su nombre. Cuando un test falla, su mensaje empieza por el número del TODO que hay que revisar.
 
 Para cada nivel:
 
@@ -80,7 +74,7 @@ class BuscarClienteInput(BaseModel):
     id_cliente: int
 ```
 
-Para comprobar solo ese TODO: `pytest tests/test_nivel_01.py -v -k todo_1`. La guía tiene el ejemplo completo, con la salida de pytest antes y después (*Cómo usar esta guía → Ejemplo: cómo completar un TODO*).
+Para comprobar solo ese TODO: `pytest tests/test_nivel_01.py -v -k todo_1`. La guía tiene el ejemplo completo, con la salida de pytest antes y después (*Cómo usar esta guía → Qué es un TODO* y *Ejemplo: cómo completar un TODO*).
 
 Cada ejercicio es **independiente**: lo de los niveles anteriores ya viene resuelto y solo tienes que completar lo nuevo.
 
