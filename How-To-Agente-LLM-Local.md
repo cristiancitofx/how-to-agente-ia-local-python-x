@@ -72,7 +72,7 @@ Cuando un test falla, su mensaje empieza por el número del TODO que hay que rev
 | --- | --- | --- |
 | **[1]** | Leer el nivel en esta guía | – |
 | **[2]** | Completar los `TODO` del ejercicio, en orden | – |
-| **[3]** | Comprobar el código. Cada fallo indica qué TODO revisar | `pytest tests/test_nivel_01.py -v` |
+| **[3]** | Comprobar el código. Cada fallo indica qué TODO revisar. Cuando pase, guardar el avance con un commit | `pytest tests/test_nivel_01.py -v` y `git commit -am "nivel 1: TODO [1]"` |
 | **[4]** | Ejecutarlo con el modelo | `python ejercicios/01_agente_basico.py` |
 | **[5]** | Comparar con la solución | `solucion/01_agente_basico.py` |
 
@@ -307,12 +307,21 @@ Ese identificador es el que se usa en `model=` desde Python. Puede variar ligera
 
 ---
 
-## Paso 3 – Crear el proyecto y el entorno virtual
+## Paso 3 – Copiar el proyecto y crear el entorno virtual
 
-Entrar en la carpeta del proyecto (la del repositorio descargado):
+El proyecto es una **plantilla** de GitHub: cada alumno trabaja en su propia copia. Se necesita **git**. Hay dos caminos:
+
+| Camino | Para quién | Cómo |
+| --- | --- | --- |
+| **Plantilla** (recomendado) | Con cuenta en GitHub, para guardar el progreso en la nube | En la [página del repositorio](https://github.com/cristiancitofx/how-to-agente-ia-local-python-x), pulsar **Use this template → Create a new repository**, ponerle un nombre y clonar la copia: `git clone https://github.com/<tu-usuario>/<tu-repositorio>.git` |
+| **Clonar directamente** | Para practicar solo en el computador | `git clone https://github.com/cristiancitofx/how-to-agente-ia-local-python-x.git` |
+
+Con la plantilla, la copia es un **repositorio nuevo e independiente**: los cambios no afectan al original.
+
+Entrar en la carpeta de la copia:
 
 ```bash
-cd how-to-agente-ia-local-python-x
+cd <tu-repositorio>
 ```
 
 Crear y activar el entorno virtual:
@@ -332,6 +341,14 @@ source venv/bin/activate
 ```
 
 Debe verse `(venv)` al inicio de la línea de comandos.
+
+Por último, crear la **rama de trabajo**, donde se guardará el progreso de los ejercicios (`main` queda intacta como punto de partida):
+
+```bash
+git switch -c mi-solucion
+```
+
+Cómo guardar cada avance con un commit, comparar con la solución o empezar de nuevo: ver *Trabaja con git* en el [README](README.md#trabaja-con-git).
 
 ---
 

@@ -53,7 +53,7 @@ Para cada nivel:
 
 1. Lee el nivel en [la guía](How-To-Agente-LLM-Local.md) y abre su archivo en `ejercicios/`. La sección *Ejercicio* del final de cada nivel resume qué completar.
 2. Completa los `TODO` en orden. Cada uno trae una pista.
-3. Comprueba tu código: `pytest tests/test_nivel_01.py -v`. Cada fallo indica el TODO que hay que revisar.
+3. Comprueba tu código: `pytest tests/test_nivel_01.py -v`. Cada fallo indica el TODO que hay que revisar. Cuando pase, guarda el avance con un commit (ver *Trabaja con git*).
 4. Ejecútalo: `python ejercicios/01_agente_basico.py`.
 5. Compara con `solucion/01_agente_basico.py`.
 
@@ -113,24 +113,77 @@ Archivos de apoyo: `requirements.txt`, `pytest.ini`, `tests/conftest.py` (carga 
   - opcional: `llama-3.2-3b-instruct`, para comparar en los niveles 1 a 5
 - **16 GB de RAM o más** recomendados (8 GB alcanzan para Llama 3.2 3B, pero no para el juez)
 
-## Inicio rápido
+## Empieza ahora
+
+Además de los requisitos, necesitas **git**.
+
+**1. Consigue tu copia del repositorio.** Elige un camino:
+
+| Camino | Para quién | Cómo |
+| --- | --- | --- |
+| **Plantilla** (recomendado) | Tienes cuenta en GitHub y quieres guardar tu progreso en la nube | En la [página del repositorio](https://github.com/cristiancitofx/how-to-agente-ia-local-python-x), pulsa **Use this template → Create a new repository**, ponle un nombre y clona tu copia: `git clone https://github.com/<tu-usuario>/<tu-repositorio>.git` |
+| **Clonar directamente** | Solo quieres practicar en tu computador | `git clone https://github.com/cristiancitofx/how-to-agente-ia-local-python-x.git` |
+
+Con la plantilla, tu copia es un **repositorio nuevo e independiente**: tus cambios no afectan al original, y puedes subirlos a tu cuenta.
+
+**2. Prepara el entorno y crea tu rama de trabajo**, desde la carpeta de tu copia:
 
 ```bash
-# 1. Crear y activar el entorno virtual
+cd <tu-repositorio>
 python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate     # Linux / Mac
-
-# 2. Instalar las dependencias
+venv\Scripts\activate          # Linux/macOS: source venv/bin/activate
 pip install -r requirements.txt
+git switch -c mi-solucion
+```
 
-# 3. Con LM Studio abierto y el servidor en marcha (Model Server → Running),
-#    ejecutar la solución del nivel 0
+**3. Comprueba la conexión y empieza el primer ejercicio**, con LM Studio abierto y el servidor en marcha (*Model Server → Running*):
+
+```bash
 python solucion/00_probar_conexion.py
-
-# 4. Empezar el primer ejercicio
 pytest tests/test_nivel_00.py -v
 ```
+
+Los tests del ejercicio empiezan **fallando**: tu misión es completar los `TODO` hasta que pasen.
+
+## Trabaja con git
+
+Guarda tu progreso en tu rama y deja `main` intacta como punto de partida. Todos los comandos se ejecutan desde la carpeta de tu copia.
+
+**1. Tu rama de trabajo.** Si no la creaste al empezar: `git switch -c mi-solucion` (una sola vez).
+
+**2. Por cada TODO:** complétalo, compruébalo y guarda el avance con un commit:
+
+```bash
+pytest tests/test_nivel_01.py -v -k todo_1
+git commit -am "nivel 1: TODO [1] contrato"
+```
+
+Un commit por TODO te deja un historial de tu progreso (`git log --oneline`). Si usaste la plantilla, súbelo a tu cuenta con `git push -u origin mi-solucion` (la primera vez; después basta `git push`).
+
+**3. Compara con la solución** cuando termines un nivel o si te quedas atascado:
+
+```bash
+git diff --no-index ejercicios/01_agente_basico.py solucion/01_agente_basico.py   # un nivel
+git diff --no-index ejercicios solucion                                           # todos
+```
+
+Además de tu código, aparecen como diferencias la cabecera del ejercicio y los comentarios de los `TODO`, que la solución no tiene.
+
+**¿Quieres empezar de nuevo?** Tienes dos opciones:
+
+```bash
+# Opción A: un solo archivo vuelve a su estado original
+git restore --source main ejercicios/01_agente_basico.py
+
+# Opción B: una rama nueva desde cero (tu rama anterior se conserva)
+git switch -c intento-2 main
+```
+
+Antes de la opción B, guarda tus cambios con un commit (o descártalos con `git restore .`): git no cambia de rama si hay cambios sin guardar que se perderían.
+
+`venv/` y `tienda.db` (la base de datos del nivel 6) no se guardan en git: están en `.gitignore`.
+
+## Comandos útiles
 
 Tests de verificación de los ejercicios:
 
