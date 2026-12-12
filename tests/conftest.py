@@ -60,18 +60,28 @@ def cargar(request):
 class ClienteFalso:
     """Imita al cliente de OpenAI sin llamar a LM Studio.
 
-    Guarda los argumentos de la última llamada a chat.completions.create
-    (en .llamada) y devuelve siempre la misma respuesta de texto.
+    Guarda los argumentos de cada llamada a chat.completions.create
+    (la última en .llamada, todas en .llamadas) y responde con texto:
+    - si `respuesta` es un texto, responde siempre lo mismo;
+    - si es una lista, responde sus elementos en orden (uno por llamada)
+      y después repite el último.
     """
 
     def __init__(self, respuesta):
-        self.respuesta = respuesta
+        self.respuestas = respuesta if isinstance(respuesta, list) else [respuesta]
         self.llamada = None
+        self.llamadas = []
         self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
 
     def _create(self, **argumentos):
+        # Copia de la lista de mensajes: el programa puede seguir añadiendo
+        # mensajes a la misma lista después de la llamada
+        if "messages" in argumentos:
+            argumentos = {**argumentos, "messages": list(argumentos["messages"])}
         self.llamada = argumentos
-        mensaje = SimpleNamespace(content=self.respuesta, tool_calls=None)
+        self.llamadas.append(argumentos)
+        texto = self.respuestas[min(len(self.llamadas), len(self.respuestas)) - 1]
+        mensaje = SimpleNamespace(content=texto, tool_calls=None)
         return SimpleNamespace(choices=[SimpleNamespace(message=mensaje)])
 
 

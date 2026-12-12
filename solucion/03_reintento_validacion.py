@@ -124,28 +124,34 @@ def extraer_cliente(pregunta):
 
 #================================ Programa principal =============================#
 
-# Se pide al usuario una pregunta y se extrae el número de cliente
-pregunta = input("Pregunta: ")
+def main():
 
-extraccion = extraer_cliente(pregunta) # Se intenta extraer el número de cliente con reintentos y validación
+    # Se pide al usuario una pregunta y se extrae el número de cliente
+    pregunta = input("Pregunta: ")
 
-print()
+    extraccion = extraer_cliente(pregunta) # Se intenta extraer el número de cliente con reintentos y validación
 
-# Validar el resultado de la extracción y actuar en consecuencia
-if extraccion is None: # Se agotaron los intentos y el modelo no dio una respuesta válida
-    print(f"El modelo no dio una respuesta válida en {MAX_INTENTOS} intentos.")
+    print()
 
-elif extraccion.id_cliente is None: # La pregunta no menciona ningún número de cliente
-    print("La pregunta no menciona ningún número de cliente.")
+    # Validar el resultado de la extracción y actuar en consecuencia
+    if extraccion is None: # Se agotaron los intentos y el modelo no dio una respuesta válida
+        print(f"El modelo no dio una respuesta válida en {MAX_INTENTOS} intentos.")
 
-else: # Se extrajo un número de cliente válido y positivo. Se puede usar para buscar al cliente en la base de datos.
-    entrada = BuscarClienteInput(
-        id_cliente=extraccion.id_cliente
-    )
+    elif extraccion.id_cliente is None: # La pregunta no menciona ningún número de cliente
+        print("La pregunta no menciona ningún número de cliente.")
 
-    resultado = buscar_cliente(
-        entrada
-    )
+    else: # Se extrajo un número de cliente válido y positivo. Se puede usar para buscar al cliente en la base de datos.
+        entrada = BuscarClienteInput(
+            id_cliente=extraccion.id_cliente
+        )
 
-    print("Resultado:")
-    print(resultado)
+        resultado = buscar_cliente(
+            entrada
+        )
+
+        print("Resultado:")
+        print(resultado)
+
+
+if __name__ == "__main__":
+    main()
