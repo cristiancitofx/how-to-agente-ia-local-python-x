@@ -2,9 +2,9 @@
 # Nivel 7 – Tests y evaluación del agente del nivel 6
 #
 # Ejecutar:
-#   pytest 07_tests_evaluacion.py -v                 (todos los tests)
-#   pytest 07_tests_evaluacion.py -v -m "not llm"    (solo los rápidos, sin el modelo)
-#   pytest 07_tests_evaluacion.py -v -m llm          (solo la evaluación con el modelo)
+#   pytest solucion/07_tests_evaluacion.py -v                 (todos los tests)
+#   pytest solucion/07_tests_evaluacion.py -v -m "not llm"    (solo los rápidos, sin el modelo)
+#   pytest solucion/07_tests_evaluacion.py -v -m llm          (solo la evaluación con el modelo)
 
 import importlib.util
 import json
@@ -20,8 +20,11 @@ from pydantic import ValidationError
 # ---------------------------------------------------------------------------
 # "import 06_datos_reales" no es válido en Python (un nombre no puede empezar
 # por un número), así que se carga el archivo con importlib.
+# Con la variable de entorno RUTA_AGENTE se puede evaluar otro archivo, por
+# ejemplo tu propio nivel 6:
+#   PowerShell:  $env:RUTA_AGENTE="ejercicios/06_datos_reales.py"
 
-RUTA_AGENTE = Path(__file__).with_name("06_datos_reales.py")
+RUTA_AGENTE = Path(os.environ.get("RUTA_AGENTE") or Path(__file__).with_name("06_datos_reales.py"))
 especificacion = importlib.util.spec_from_file_location("agente", RUTA_AGENTE)
 agente = importlib.util.module_from_spec(especificacion)
 especificacion.loader.exec_module(agente)
@@ -106,11 +109,12 @@ def test_buscar_cliente_por_nombre_parcial(bd_de_prueba):
 
 
 def test_buscar_pedidos_filtrados_por_estado(bd_de_prueba):
-    entrada = agente.BuscarPedidosInput(id_cliente=3, estado="pendiente")
-    assert agente.buscar_pedidos(entrada) == (
-        "Pedido 104: Teclado (pendiente)\n"
-        "Pedido 105: Webcam (pendiente)"
-    )
+    # Se usa el cliente 1 porque tiene un pedido entregado y uno pendiente:
+    # si el filtro no funcionara, aparecería también el entregado. (Con el
+    # cliente 3, cuyos pedidos están todos pendientes, el test pasaría
+    # igual con el filtro roto.)
+    entrada = agente.BuscarPedidosInput(id_cliente=1, estado="pendiente")
+    assert agente.buscar_pedidos(entrada) == "Pedido 102: Mouse (pendiente)"
 
 
 def test_saldo_cliente(bd_de_prueba):

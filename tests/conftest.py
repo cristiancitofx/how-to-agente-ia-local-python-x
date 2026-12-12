@@ -36,6 +36,12 @@ def pytest_report_header(config):
     return f"Carpeta verificada: {carpeta_a_verificar(config).name}/"
 
 
+@pytest.fixture(scope="session")
+def carpeta(request):
+    """La carpeta que se verifica: ejercicios/ (o solucion/ con --solucion)."""
+    return carpeta_a_verificar(request.config)
+
+
 @pytest.fixture(scope="module")
 def cargar(request):
     """Importa un archivo del nivel (p. ej. "01_agente_basico.py") y lo devuelve como módulo.
@@ -83,7 +89,7 @@ class ClienteFalso:
         self.llamada = argumentos
         self.llamadas.append(argumentos)
         mensaje = self.respuestas[min(len(self.llamadas), len(self.respuestas)) - 1]
-        if isinstance(mensaje, str):
+        if mensaje is None or isinstance(mensaje, str):
             mensaje = SimpleNamespace(content=mensaje, tool_calls=None)
         return SimpleNamespace(choices=[SimpleNamespace(message=mensaje)])
 
