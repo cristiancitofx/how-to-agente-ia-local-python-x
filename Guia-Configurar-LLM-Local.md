@@ -1,4 +1,4 @@
-# Guia Practica de Configuración LLM Local: parámetros y configuración en Ollama y LM Studio.
+# Guía Práctica de Configuración LLM Local: parámetros y configuración en Ollama y LM Studio
 
 > Sin pretender profundizar demasiado en los conceptos, a continuación se explican los términos, parámetros y configuraciones que se usan habitualmente para correr modelos de lenguaje en equipos locales.
 
