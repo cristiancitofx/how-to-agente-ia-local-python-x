@@ -9,7 +9,7 @@
 
 Curso práctico, en **ejercicios paso a paso**, para construir un **agente de IA que se ejecuta en tu propio equipo**, sin servicios en la nube. Empieza con un flujo simple y llega a *Tool Calling*, una base de datos SQLite, tests automáticos y evaluación con *LLM-as-a-Judge*.
 
-> Versión en ejercicios de [how-to-agente-ia-local-python](https://github.com/cristiancitofx/how-to-agente-ia-local-python): los nueve niveles (0 a 8) tienen su ejercicio, su solución y sus tests de verificación.
+> Versión en ejercicios del repositorio original [how-to-agente-ia-local-python](https://github.com/cristiancitofx/how-to-agente-ia-local-python) (en GitHub), que contiene la guía y el código completo sin ejercicios. En este repositorio, los nueve niveles (0 a 8) tienen su ejercicio, su solución y sus tests de verificación.
 
 | Pieza | Para qué |
 | --- | --- |
