@@ -329,11 +329,7 @@ def agente(pregunta):
     return f"El agente no terminó en {MAX_VUELTAS} vueltas."
 
 
-# Esta parte solo se ejecuta al lanzar el archivo directamente
-# (python 06_datos_reales.py). Si otro programa lo importa, como los tests
-# del nivel 7, no se ejecuta: así puede usar sus funciones sin que se quede
-# esperando una pregunta.
-if __name__ == "__main__":
+def main():
 
     # NUEVO: se crea la base de datos antes de empezar (solo la primera vez)
     crear_base_de_datos()
@@ -345,3 +341,11 @@ if __name__ == "__main__":
     print()
     print("Respuesta:")
     print(respuesta_final)
+
+
+# main() solo se ejecuta al lanzar el archivo directamente
+# (python solucion/06_datos_reales.py). Si otro programa lo importa, como los
+# tests del nivel 7, no se ejecuta: así puede usar sus funciones sin que se
+# quede esperando una pregunta.
+if __name__ == "__main__":
+    main()
