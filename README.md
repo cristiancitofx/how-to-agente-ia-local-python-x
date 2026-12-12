@@ -63,6 +63,25 @@ Para cada nivel:
 4. Ejecútalo: `python ejercicios/01_agente_basico.py`.
 5. Compara con `solucion/01_agente_basico.py`.
 
+Ejemplo con el `TODO [1]` del nivel 1. Antes:
+
+```python
+# TODO [1] Contrato: define lo que acepta la herramienta.
+#   Un único campo, id_cliente, de tipo int.
+#   Pista: los campos se declaran como atributos con su tipo:  nombre: tipo
+class BuscarClienteInput(BaseModel):
+    pass
+```
+
+Después: se sustituye `pass` (o la línea `raise NotImplementedError(...)`, en las funciones) por el código que pide el comentario, sin cambiar los nombres:
+
+```python
+class BuscarClienteInput(BaseModel):
+    id_cliente: int
+```
+
+Para comprobar solo ese TODO: `pytest tests/test_nivel_01.py -v -k todo_1`. La guía tiene el ejemplo completo, con la salida de pytest antes y después (*Cómo usar esta guía → Ejemplo: cómo completar un TODO*).
+
 Cada ejercicio es **independiente**: lo de los niveles anteriores ya viene resuelto y solo tienes que completar lo nuevo.
 
 Los tests usan un **cliente falso** del modelo: comprueban que la llamada al LLM está bien armada **sin necesidad de LM Studio**. Los tests marcados `llm` sí llaman al modelo real, y se saltan (*skip*) si el servidor no está encendido.

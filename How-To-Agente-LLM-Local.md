@@ -67,6 +67,105 @@ tests/        ← un test de verificación por nivel: dice qué TODO falta o est
 - Los tests de verificación usan un **cliente falso** del modelo: comprueban que la llamada al LLM está bien armada **sin necesidad de LM Studio**. Los marcados `llm` sí llaman al modelo real, y se saltan (`SKIPPED`) si el servidor no está encendido.
 - `pytest -v --solucion` ejecuta los mismos tests sobre `solucion/`: sirve para comprobar que el entorno funciona.
 
+### Ejemplo: cómo completar un TODO
+
+Se usan los dos primeros TODO del nivel 1 (`ejercicios/01_agente_basico.py`). En los ejercicios, cada hueco tiene una de estas formas:
+
+| Lo que hay en el hueco | Qué significa | Qué hacer |
+| --- | --- | --- |
+| `pass` dentro de una clase | La clase está vacía: le faltan sus campos | Sustituir `pass` por los campos |
+| `raise NotImplementedError("Completa el TODO [n]")` | La función está sin terminar: el programa se detiene ahí con ese aviso | Sustituir esa línea por el código |
+| Un valor provisional (`client = None`, `TOOLS = []`) | Falta el valor de verdad | Cambiar el valor |
+| Solo el comentario del TODO | Falta añadir una o varias líneas | Escribir el código debajo del comentario |
+
+**TODO [1], antes** (un `pass`):
+
+```python
+# TODO [1] Contrato: define lo que acepta la herramienta.
+#   Un único campo, id_cliente, de tipo int.
+#   Pista: los campos se declaran como atributos con su tipo:  nombre: tipo
+class BuscarClienteInput(BaseModel):
+    pass
+```
+
+**TODO [1], después:** se sustituye `pass` por el campo que pide el comentario:
+
+```python
+class BuscarClienteInput(BaseModel):
+    id_cliente: int
+```
+
+**TODO [2], antes** (un `raise NotImplementedError`):
+
+```python
+# TODO [2] Herramienta: busca el cliente en el diccionario.
+#   - Recibe un BuscarClienteInput (input_data), no un número suelto.
+#   - Devuelve el nombre del cliente o "Cliente no encontrado" si no existe.
+#   Pista: dict.get(clave, valor_por_defecto)
+def buscar_cliente(input_data):
+
+    clientes = {
+        1: "Juan Pérez",
+        2: "Ana García",
+        3: "Pedro López"
+    }
+
+    raise NotImplementedError("Completa el TODO [2]")
+```
+
+**TODO [2], después:** se sustituye la línea `raise ...` por el código, usando la pista:
+
+```python
+def buscar_cliente(input_data):
+
+    clientes = {
+        1: "Juan Pérez",
+        2: "Ana García",
+        3: "Pedro López"
+    }
+
+    return clientes.get(input_data.id_cliente, "Cliente no encontrado")
+```
+
+Tres reglas:
+
+- **No cambiar los nombres** de clases, funciones y variables (`BuscarClienteInput`, `buscar_cliente`…): los tests los buscan por su nombre.
+- **Completar en orden:** un TODO puede usar el anterior (el [2] recibe el contrato del [1]).
+- Los comentarios del TODO se pueden dejar o borrar: no cambian nada.
+
+**Comprobar solo esos TODO.** Con `-k` se ejecutan solo los tests cuyo nombre contiene ese texto:
+
+```bash
+pytest tests/test_nivel_01.py -v -k "todo_1 or todo_2"
+```
+
+Antes de completarlos:
+
+```text
+tests/test_nivel_01.py::test_todo_1_contrato_acepta_un_numero FAILED     [ 25%]
+tests/test_nivel_01.py::test_todo_1_contrato_rechaza_texto FAILED        [ 50%]
+tests/test_nivel_01.py::test_todo_2_herramienta_encuentra_cliente FAILED [ 75%]
+tests/test_nivel_01.py::test_todo_2_herramienta_cliente_inexistente FAILED [100%]
+...
+E       AssertionError: TODO [1]: el contrato BuscarClienteInput necesita el campo id_cliente
+...
+E       NotImplementedError: Completa el TODO [2]
+...
+======================= 4 failed, 4 deselected in 1.22s =======================
+```
+
+Después:
+
+```text
+tests/test_nivel_01.py::test_todo_1_contrato_acepta_un_numero PASSED     [ 25%]
+tests/test_nivel_01.py::test_todo_1_contrato_rechaza_texto PASSED        [ 50%]
+tests/test_nivel_01.py::test_todo_2_herramienta_encuentra_cliente PASSED [ 75%]
+tests/test_nivel_01.py::test_todo_2_herramienta_cliente_inexistente PASSED [100%]
+======================= 4 passed, 4 deselected in 0.86s =======================
+```
+
+(`4 deselected` son los tests de los TODO [3] y [4], que `-k` dejó fuera). Sin `-k`, el nivel completo da `4 failed, 4 passed`: los fallos son los de los TODO [3] y [4], y es lo esperado hasta completarlos.
+
 ## Archivos del proyecto
 
 Los archivos `.py` están numerados en el orden en que se usan en la guía. El número coincide con el **nivel**. Cada uno está dos veces: resuelto en `solucion/` y con huecos en `ejercicios/`; su test de verificación es `tests/test_nivel_XX.py`:
