@@ -2,9 +2,9 @@
 # Nivel 8 – LLM-as-a-Judge: un modelo evalúa las respuestas del agente
 #
 # Ejecutar:
-#   python 08_llm_as_judge.py             (calibrar al juez y evaluar al agente)
-#   python 08_llm_as_judge.py calibrar    (solo comprobar al juez)
-#   python 08_llm_as_judge.py evaluar     (solo evaluar al agente)
+#   python solucion/08_llm_as_judge.py             (calibrar al juez y evaluar al agente)
+#   python solucion/08_llm_as_judge.py calibrar    (solo comprobar al juez)
+#   python solucion/08_llm_as_judge.py evaluar     (solo evaluar al agente)
 
 import importlib.util
 import os
@@ -21,7 +21,8 @@ from pydantic import BaseModel, Field, ValidationError
 # Cargar el agente del nivel 6 (igual que en el nivel 7)
 # ---------------------------------------------------------------------------
 
-RUTA_AGENTE = Path(__file__).with_name("06_datos_reales.py")
+# Con la variable de entorno RUTA_AGENTE se puede evaluar otro archivo
+RUTA_AGENTE = Path(os.environ.get("RUTA_AGENTE") or Path(__file__).with_name("06_datos_reales.py"))
 especificacion = importlib.util.spec_from_file_location("agente", RUTA_AGENTE)
 agente = importlib.util.module_from_spec(especificacion)
 especificacion.loader.exec_module(agente)
@@ -72,9 +73,9 @@ Responde con el JSON pedido.
 '''
 
 
-def juzgar(pregunta, resultados, respuesta, criterio=None):
-    # Pide al juez un veredicto. resultados: lista de (herramienta, argumentos, resultado).
-    # Devuelve un Veredicto, o None si el juez no dio una respuesta válida.
+def mensaje_para_el_juez(pregunta, resultados, respuesta, criterio=None):
+    # Prepara el texto que lee el juez.
+    # resultados: lista de (herramienta, argumentos, resultado).
 
     if resultados:
         texto_resultados = "\n".join(
@@ -91,6 +92,15 @@ def juzgar(pregunta, resultados, respuesta, criterio=None):
     )
     if criterio:
         contenido += f"\n\nCriterio esperado: {criterio}"
+
+    return contenido
+
+
+def juzgar(pregunta, resultados, respuesta, criterio=None):
+    # Pide al juez un veredicto.
+    # Devuelve un Veredicto, o None si el juez no dio una respuesta válida.
+
+    contenido = mensaje_para_el_juez(pregunta, resultados, respuesta, criterio)
 
     try:
         r = agente.client.chat.completions.create(
@@ -309,7 +319,7 @@ def evaluar():
           f"({aprobadas * 100 // total} %)")
 
 
-if __name__ == "__main__":
+def main():
     parte = sys.argv[1] if len(sys.argv) > 1 else "todo"
 
     if parte in ("calibrar", "todo"):
@@ -317,3 +327,7 @@ if __name__ == "__main__":
     if parte in ("evaluar", "todo"):
         print()
         evaluar()
+
+
+if __name__ == "__main__":
+    main()

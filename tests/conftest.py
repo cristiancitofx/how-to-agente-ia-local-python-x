@@ -89,6 +89,8 @@ class ClienteFalso:
         self.llamada = argumentos
         self.llamadas.append(argumentos)
         mensaje = self.respuestas[min(len(self.llamadas), len(self.respuestas)) - 1]
+        if isinstance(mensaje, BaseException):   # simula un error del servidor
+            raise mensaje
         if mensaje is None or isinstance(mensaje, str):
             mensaje = SimpleNamespace(content=mensaje, tool_calls=None)
         return SimpleNamespace(choices=[SimpleNamespace(message=mensaje)])
