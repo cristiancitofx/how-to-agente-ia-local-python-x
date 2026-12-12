@@ -65,6 +65,8 @@ class ClienteFalso:
     - si `respuesta` es un texto, responde siempre lo mismo;
     - si es una lista, responde sus elementos en orden (uno por llamada)
       y después repite el último.
+    Cada elemento es un texto (respuesta final del modelo) o un mensaje
+    ya construido, p. ej. el que crea la fixture pide_herramientas.
     """
 
     def __init__(self, respuesta):
@@ -80,9 +82,32 @@ class ClienteFalso:
             argumentos = {**argumentos, "messages": list(argumentos["messages"])}
         self.llamada = argumentos
         self.llamadas.append(argumentos)
-        texto = self.respuestas[min(len(self.llamadas), len(self.respuestas)) - 1]
-        mensaje = SimpleNamespace(content=texto, tool_calls=None)
+        mensaje = self.respuestas[min(len(self.llamadas), len(self.respuestas)) - 1]
+        if isinstance(mensaje, str):
+            mensaje = SimpleNamespace(content=mensaje, tool_calls=None)
         return SimpleNamespace(choices=[SimpleNamespace(message=mensaje)])
+
+
+@pytest.fixture
+def pide_herramientas():
+    """Construye un mensaje del modelo que pide herramientas (tool_calls).
+
+    Uso: pide_herramientas(("buscar_cliente", '{"id_cliente": 2}'), ...)
+    Cada petición recibe un id: "llamada_1", "llamada_2"...
+    """
+
+    def _crear(*peticiones):
+        tool_calls = [
+            SimpleNamespace(
+                id=f"llamada_{n}",
+                type="function",
+                function=SimpleNamespace(name=nombre, arguments=argumentos),
+            )
+            for n, (nombre, argumentos) in enumerate(peticiones, start=1)
+        ]
+        return SimpleNamespace(content=None, tool_calls=tool_calls)
+
+    return _crear
 
 
 @pytest.fixture

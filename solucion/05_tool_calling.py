@@ -248,10 +248,15 @@ def agente(pregunta):
 
 # Prueba del agente con una pregunta del usuario
 
-pregunta = input("Pregunta: ")
+def main():
+    pregunta = input("Pregunta: ")
 
-respuesta_final = agente(pregunta)
+    respuesta_final = agente(pregunta)
 
-print()
-print("Respuesta:")
-print(respuesta_final)
+    print()
+    print("Respuesta:")
+    print(respuesta_final)
+
+
+if __name__ == "__main__":
+    main()
