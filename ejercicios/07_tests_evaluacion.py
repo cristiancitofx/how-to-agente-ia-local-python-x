@@ -4,7 +4,7 @@
 # Objetivo:  esta vez TÚ escribes los tests. Primero tests unitarios de los
 #            contratos y las herramientas (rápidos, sin el modelo); después
 #            un conjunto de preguntas para evaluar al agente con el modelo.
-# Enunciado: How_To.md → Parte 3 → Nivel 7 → Ejercicio
+# Enunciado: How-To-Guia-Agente-LLM-Local.md → Parte 3 → Nivel 7 → Ejercicio del nivel 7
 #
 # Se prueba el agente de solucion/06_datos_reales.py (así no dependes de tu
 # nivel 6). Para probar el tuyo:  $env:RUTA_AGENTE="ejercicios/06_datos_reales.py"

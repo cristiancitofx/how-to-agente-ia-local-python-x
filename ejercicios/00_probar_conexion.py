@@ -2,7 +2,7 @@
 # EJERCICIO – Nivel 0: probar la conexión con LM Studio
 #
 # Objetivo:  enviar una pregunta al modelo local y mostrar su respuesta.
-# Enunciado: How_To.md → Parte 3 → Nivel 0 → Ejercicio
+# Enunciado: How-To-Guia-Agente-LLM-Local.md → Parte 1 → Paso 5 → Ejercicio del nivel 0
 #
 # Completa los TODO [1] a [3] y después:
 #   Comprueba:  pytest tests/test_nivel_00.py -v

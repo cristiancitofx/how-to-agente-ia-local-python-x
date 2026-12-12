@@ -9,7 +9,7 @@
 
 Curso práctico, en **ejercicios paso a paso**, para construir un **agente de IA que se ejecuta en tu propio equipo**, sin servicios en la nube. Empieza con un flujo simple y llega a *Tool Calling*, una base de datos SQLite, tests automáticos y evaluación con *LLM-as-a-Judge*.
 
-> Versión en ejercicios de [how-to-agente-ia-local-python](https://github.com/cristiancitofx/how-to-agente-ia-local-python). **En construcción:** los ejercicios de los niveles 0 a 2 están listos; los demás niveles por ahora solo tienen la solución.
+> Versión en ejercicios de [how-to-agente-ia-local-python](https://github.com/cristiancitofx/how-to-agente-ia-local-python): los nueve niveles (0 a 8) tienen su ejercicio, su solución y sus tests de verificación.
 
 | Pieza | Para qué |
 | --- | --- |
@@ -30,11 +30,11 @@ Usuario ── "¿Qué pedidos tiene Ana?" ──▶ LLM ── pide una herrami
 
 ## Contenido
 
-La guía completa está en **[How_To.md](How_To.md)**:
+La guía completa está en **[How-To-Guia-Agente-LLM-Local.md](How-To-Guia-Agente-LLM-Local.md)**:
 
 - **Parte 1 – Preparar el entorno:** Python, LM Studio, entorno virtual, dependencias y depuración en VS Code.
 - **Parte 2 – Conceptos:** LLM y modelos, mensajes y roles, contrato, herramienta, flujo de trabajo con LLM frente a agente, y etapas y buenas prácticas para construirlos.
-- **Parte 3 – El agente, nivel a nivel:** ocho niveles, cada uno con un concepto nuevo, resultados de pruebas reales y lecciones.
+- **Parte 3 – El agente, nivel a nivel:** ocho niveles, cada uno con un concepto nuevo, resultados de pruebas reales, lecciones y su **ejercicio**.
 - **Parte 4 – Solución de problemas.**
 
 Guía complementaria: **[Guia-LLM-Locales-Ollama-LM-Studio.md](Guia-LLM-Locales-Ollama-LM-Studio.md)**. Explica los términos, parámetros de generación (temperatura, contexto…) y opciones de hardware que se usan al correr LLM locales, y dónde se configura cada uno en Ollama y en LM Studio. El proyecto solo usa LM Studio; esta guía sirve como referencia general.
@@ -49,7 +49,7 @@ tests/        ← un test de verificación por nivel: te dice qué TODO falta o 
 
 Para cada nivel:
 
-1. Lee el nivel en [How_To.md](How_To.md) y abre su archivo en `ejercicios/`.
+1. Lee el nivel en [la guía](How-To-Guia-Agente-LLM-Local.md) y abre su archivo en `ejercicios/`. La sección *Ejercicio* del final de cada nivel resume qué completar.
 2. Completa los `TODO` en orden. Cada uno trae una pista.
 3. Comprueba tu código: `pytest tests/test_nivel_01.py -v`. Cada fallo indica el TODO que hay que revisar.
 4. Ejecútalo: `python ejercicios/01_agente_basico.py`.
@@ -59,21 +59,28 @@ Cada ejercicio es **independiente**: lo de los niveles anteriores ya viene resue
 
 Los tests usan un **cliente falso** del modelo: comprueban que la llamada al LLM está bien armada **sin necesidad de LM Studio**. Los tests marcados `llm` sí llaman al modelo real, y se saltan (*skip*) si el servidor no está encendido.
 
+Los niveles 7 y 8 son distintos, porque tratan de **evaluar** al agente:
+
+- **Nivel 7:** escribes tú los tests y los casos de evaluación. La verificación ejecuta tus tests contra el agente correcto (deben pasar) y contra 8 copias del agente con un error puesto a propósito (*mutantes*): contra cada una, alguno de tus tests debe fallar.
+- **Nivel 8:** completas el juez (contrato, mensaje, llamada y ejemplos de calibración). La verificación usa un juez falso; un test aparte usa el juez real.
+
+Los dos evalúan el agente de `solucion/06_datos_reales.py`, así que no dependen de haber terminado el nivel 6. Para evaluar el tuyo: `$env:RUTA_AGENTE="ejercicios/06_datos_reales.py"`.
+
 ## Los niveles
 
-| Nivel | Archivo | Concepto nuevo | Ejercicio |
+| Nivel | Archivo | Concepto nuevo | TODO |
 | --- | --- | --- | --- |
-| 0 | `00_probar_conexion.py` | Comprobar que Python se conecta con LM Studio | ✅ |
-| 1 | `01_agente_basico.py` | LLM + contrato + herramienta | ✅ |
-| 2 | `02_salida_estructurada.py` | El modelo responde en JSON según el contrato | ✅ |
-| 3 | `03_reintento_validacion.py` | Si la respuesta no cumple el contrato, se reenvía el error al modelo | pendiente |
-| 4 | `04_varias_herramientas.py` | El LLM elige entre varias herramientas (unión discriminada) | pendiente |
-| 5 | `05_tool_calling.py` | *Tool Calling* real con `tools=` y el bucle del agente | pendiente |
-| 6 | `06_datos_reales.py` | Las herramientas consultan una base de datos SQLite | pendiente |
-| 7 | `07_tests_evaluacion.py` | Tests unitarios y evaluación con un conjunto de casos (`pytest`) | pendiente |
-| 8 | `08_llm_as_judge.py` | Un segundo modelo (DeepSeek R1) juzga las respuestas del agente | pendiente |
+| 0 | `00_probar_conexion.py` | Comprobar que Python se conecta con LM Studio | 3 |
+| 1 | `01_agente_basico.py` | LLM + contrato + herramienta | 4 |
+| 2 | `02_salida_estructurada.py` | El modelo responde en JSON según el contrato | 3 |
+| 3 | `03_reintento_validacion.py` | Si la respuesta no cumple el contrato, se reenvía el error al modelo | 3 |
+| 4 | `04_varias_herramientas.py` | El LLM elige entre varias herramientas (unión discriminada) | 4 |
+| 5 | `05_tool_calling.py` | *Tool Calling* real con `tools=` y el bucle del agente | 5 |
+| 6 | `06_datos_reales.py` | Las herramientas consultan una base de datos SQLite | 6 |
+| 7 | `07_tests_evaluacion.py` | Tests unitarios y evaluación con un conjunto de casos (`pytest`): **escribes los tests** | 5 |
+| 8 | `08_llm_as_judge.py` | Un segundo modelo (DeepSeek R1) juzga las respuestas del agente | 4 |
 
-Archivos de apoyo: `requirements.txt`, `pytest.ini`, `tests/conftest.py` (carga tu archivo y simula el modelo) y `solucion/conftest.py` (añade al final de pytest del nivel 7 el porcentaje de aciertos). La base de datos `tienda.db` la crea `06_datos_reales.py`, en su misma carpeta, la primera vez que se ejecuta.
+Archivos de apoyo: `requirements.txt`, `pytest.ini`, `tests/conftest.py` (carga tu archivo y simula el modelo) y `conftest.py` en `solucion/` y `ejercicios/` (añade al final de pytest del nivel 7 el porcentaje de aciertos). La base de datos `tienda.db` la crea `06_datos_reales.py`, en su misma carpeta, la primera vez que se ejecuta.
 
 ## Requisitos
 
@@ -112,12 +119,13 @@ pytest -v -m "not llm"       # solo los rápidos, sin el modelo
 pytest -v --solucion         # los mismos tests, sobre solucion/
 ```
 
-Tests y evaluación del agente (niveles 7 y 8):
+Tests y evaluación del agente (niveles 7 y 8). Cambia `solucion/` por `ejercicios/` para usar los tuyos:
 
 ```bash
 pytest solucion/07_tests_evaluacion.py -v -m "not llm"   # solo los tests rápidos, sin el modelo
 pytest solucion/07_tests_evaluacion.py -v                # todo, incluida la evaluación con el modelo
-python solucion/08_llm_as_judge.py                       # calibrar al juez y evaluar al agente (~8 min)
+python solucion/08_llm_as_judge.py calibrar              # comprobar al juez (~5 min)
+python solucion/08_llm_as_judge.py                       # calibrar al juez y evaluar al agente (~13 min)
 ```
 
 > **Windows:** si aparecen errores con tildes o emojis en la consola, ejecuta antes `$env:PYTHONUTF8=1` (PowerShell).
@@ -137,6 +145,7 @@ Medidos contra LM Studio en local con Qwen 2.5 7B Instruct (`temperature=0`):
 | Nivel 5, *Tool Calling* | Qwen 8/10, Llama 3.2 3B 3/10 |
 | Nivel 7, `pytest` (tests unitarios + casos) | **27/30 (90 %)** tras el ciclo de corrección (antes, 24/30) |
 | Nivel 8, juez DeepSeek R1 | **9/10** (antes, 8/10) |
+| Nivel 8, calibración del juez | 6/6; al repetirla con el mismo código, **5/6** (cambió el entorno, no el código) |
 
 Queda un **fallo conocido**, marcado como `xfail`: ante un estado de pedido que no existe, el modelo llama a la herramienta con otro estado válido. La guía documenta los intentos de corrección y las posibles soluciones en *Próximos pasos*.
 

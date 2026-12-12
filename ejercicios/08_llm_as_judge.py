@@ -6,7 +6,7 @@
 #            de las herramientas y la respuesta, y decide si es fiel a los
 #            datos y si responde la pregunta. Antes de confiar en el juez se
 #            le CALIBRA con ejemplos de los que ya sabemos el veredicto.
-# Enunciado: How_To.md → Parte 3 → Nivel 8 → Ejercicio
+# Enunciado: How-To-Guia-Agente-LLM-Local.md → Parte 3 → Nivel 8 → Ejercicio del nivel 8
 #
 # Se evalúa el agente de solucion/06_datos_reales.py (así no dependes de tu
 # nivel 6). Para evaluar el tuyo:  $env:RUTA_AGENTE="ejercicios/06_datos_reales.py"

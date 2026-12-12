@@ -5,7 +5,7 @@
 #            consultan una base de datos SQLite (tienda.db) con SQL.
 #            Además hay una herramienta nueva: buscar_cliente_por_nombre.
 #            El bucle del agente es el mismo del nivel 5 (ya resuelto).
-# Enunciado: How_To.md → Parte 3 → Nivel 6 → Ejercicio
+# Enunciado: How-To-Guia-Agente-LLM-Local.md → Parte 3 → Nivel 6 → Ejercicio del nivel 6
 #
 # Completa los TODO [1] a [6] y después:
 #   Comprueba:  pytest tests/test_nivel_06.py -v

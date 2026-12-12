@@ -6,7 +6,7 @@
 #            a varias o a ninguna. El programa ejecuta lo que pide, le
 #            devuelve los resultados y repite (bucle del agente) hasta que
 #            el modelo da la respuesta final o se llega a MAX_VUELTAS.
-# Enunciado: How_To.md → Parte 3 → Nivel 5 → Ejercicio
+# Enunciado: How-To-Guia-Agente-LLM-Local.md → Parte 3 → Nivel 5 → Ejercicio del nivel 5
 #
 # Completa los TODO [1] a [5] y después:
 #   Comprueba:  pytest tests/test_nivel_05.py -v

@@ -30,9 +30,31 @@ Respuesta: "Ana García"
 - **Parte 3 – El agente, nivel a nivel:** del agente básico (nivel 1) a la salida estructurada, los reintentos, varias herramientas, Tool Calling y evaluación, y qué hacer cuando un test falla.
 - **Parte 4 – Solución de problemas.**
 
+## Cómo usar esta guía: ejercicios y solución
+
+Cada nivel se aprende en dos pasos: primero se **lee** en esta guía (idea, código completo, resultados y lecciones) y después se **practica** con su ejercicio, al final del nivel.
+
+```text
+ejercicios/   ← aquí trabajas: cada archivo tiene huecos marcados TODO [1], TODO [2]…
+solucion/     ← los mismos archivos, resueltos y probados contra LM Studio (el código de esta guía)
+tests/        ← un test de verificación por nivel: dice qué TODO falta o está mal
+```
+
+| Paso | Qué hacer | Comando (ejemplo del nivel 1) |
+| --- | --- | --- |
+| **[1]** | Leer el nivel en esta guía | – |
+| **[2]** | Completar los `TODO` del ejercicio, en orden. Cada uno trae una pista | – |
+| **[3]** | Comprobar el código. Cada fallo indica qué TODO revisar | `pytest tests/test_nivel_01.py -v` |
+| **[4]** | Ejecutarlo con el modelo | `python ejercicios/01_agente_basico.py` |
+| **[5]** | Comparar con la solución | `solucion/01_agente_basico.py` |
+
+- Cada ejercicio es **independiente**: lo de los niveles anteriores ya viene resuelto y solo se completa lo nuevo.
+- Los tests de verificación usan un **cliente falso** del modelo: comprueban que la llamada al LLM está bien armada **sin necesidad de LM Studio**. Los marcados `llm` sí llaman al modelo real, y se saltan (`SKIPPED`) si el servidor no está encendido.
+- `pytest -v --solucion` ejecuta los mismos tests sobre `solucion/`: sirve para comprobar que el entorno funciona.
+
 ## Archivos del proyecto
 
-Los archivos `.py` están numerados en el orden en que se usan en la guía. El número coincide con el **nivel**:
+Los archivos `.py` están numerados en el orden en que se usan en la guía. El número coincide con el **nivel**. Cada uno está dos veces: resuelto en `solucion/` y con huecos en `ejercicios/`; su test de verificación es `tests/test_nivel_XX.py`:
 
 | Archivo                        | Nivel | Para qué sirve                                                               | Sección |
 | ------------------------------ | ----- | ----------------------------------------------------------------------------- | -------- |
@@ -44,11 +66,12 @@ Los archivos `.py` están numerados en el orden en que se usan en la guía. El n
 | `04_varias_herramientas.py`  | 4     | El LLM elige entre tres herramientas, cada una con su contrato                | Parte 3  |
 | `05_tool_calling.py`         | 5     | Tool Calling: el modelo pide herramientas (`tools=`) y redacta la respuesta | Parte 3  |
 | `06_datos_reales.py`         | 6     | Las herramientas consultan una base de datos SQLite                    | Parte 3  |
-| `tienda.db`                  | 6     | Base de datos SQLite (la crea `06_datos_reales.py` la primera vez)     | Parte 3  |
+| `tienda.db`                  | 6     | Base de datos SQLite (la crea `06_datos_reales.py` la primera vez, en su misma carpeta) | Parte 3  |
 | `07_tests_evaluacion.py`     | 7     | Tests unitarios y evaluación del agente con `pytest`                   | Parte 3  |
-| `pytest.ini`                 | 7     | Configuración de pytest (archivo de tests y marca `llm`)               | Parte 3  |
-| `conftest.py`                | 7     | Añade al final de pytest el resumen con el porcentaje de aciertos      | Parte 3  |
+| `pytest.ini`                 | –    | Configuración de pytest (carpeta `tests/`, archivo del nivel 7 y marca `llm`) | Parte 3  |
+| `solucion/conftest.py`       | 7     | Añade al final de pytest el resumen con el porcentaje de aciertos (copia en `ejercicios/`) | Parte 3  |
 | `08_llm_as_judge.py`         | 8     | Un modelo (DeepSeek R1) juzga las respuestas del agente                | Parte 3  |
+| `tests/conftest.py`          | –    | Carga tu archivo en los tests de verificación y simula el modelo (cliente falso) | – |
 
 ---
 
@@ -172,11 +195,10 @@ Ese identificador es el que se usa en `model=` desde Python. Puede variar ligera
 
 ## Paso 3 – Crear el proyecto y el entorno virtual
 
-Crear la carpeta del proyecto:
+Entrar en la carpeta del proyecto (la del repositorio descargado):
 
 ```bash
-mkdir agente-demo
-cd agente-demo
+cd how-to-agente-ia-local-python-x
 ```
 
 Crear y activar el entorno virtual:
@@ -201,7 +223,7 @@ Debe verse `(venv)` al inicio de la línea de comandos.
 
 ## Paso 4 – Instalar las dependencias
 
-Con `(venv)` activo, crear el archivo `requirements.txt`:
+Con `(venv)` activo, instalar las librerías del archivo `requirements.txt` (ya incluido en el proyecto):
 
 ```text
 # Contratos y validación (todos los ejemplos)
@@ -234,35 +256,45 @@ Deben aparecer `pydantic`, `openai` y `pytest`.
 
 ## Paso 5 – Probar la conexión desde Python (nivel 0)
 
-Crear el archivo `00_probar_conexion.py`:
+Archivo `solucion/00_probar_conexion.py`:
 
 ```python
 from openai import OpenAI
 
+
+# Identificador del modelo en LM Studio (ver http://localhost:1234/v1/models)
+MODELO = "qwen2.5-7b-instruct-1m"
+
+# Conexión al servidor local de LM Studio (Model Server, puerto 1234)
 client = OpenAI(
     base_url="http://localhost:1234/v1",
     api_key="lm-studio"
 )
 
-response = client.chat.completions.create(
-    model="qwen2.5-7b-instruct-1m",
-    messages=[
-        {
-            "role": "user",
-            "content": "Capital de España ?"
-        }
-    ]
-)
 
-print(
-    response.choices[0].message.content
-)
+def preguntar(texto):
+    # Envía un mensaje al modelo y devuelve el texto de su respuesta
+    response = client.chat.completions.create(
+        model=MODELO,
+        messages=[
+            {
+                "role": "user",
+                "content": texto
+            }
+        ]
+    )
+
+    return response.choices[0].message.content
+
+
+if __name__ == "__main__":
+    print(preguntar("Capital de España ?"))
 ```
 
 Ejecutar (con el servidor en **Running**):
 
 ```bash
-python 00_probar_conexion.py
+python solucion/00_probar_conexion.py
 ```
 
 Resultado esperado (el texto exacto puede variar):
@@ -278,9 +310,30 @@ La capital de España es Madrid.
 | `from openai import OpenAI`           | Usa la librería de OpenAI. LM Studio imita la API de OpenAI, así que sirve para hablar con el modelo local sin conexión a internet           |
 | `base_url="http://localhost:1234/v1"` | Envía las peticiones al servidor de LM Studio en tu equipo, no a OpenAI                                                                        |
 | `api_key="lm-studio"`                 | La librería exige una clave, pero LM Studio no la comprueba: es un texto de relleno                                                            |
-| `model="qwen2.5-7b-instruct-1m"`      | El identificador del modelo en LM Studio (ver paso 2.4). Si se indica un modelo descargado pero no cargado, LM Studio lo carga automáticamente |
+| `MODELO = "qwen2.5-7b-instruct-1m"`   | El identificador del modelo en LM Studio (ver paso 2.4). Si se indica un modelo descargado pero no cargado, LM Studio lo carga automáticamente |
+| `def preguntar(texto)`                | Envía un texto al modelo y devuelve su respuesta. Al estar en una función, los tests pueden usarla                                              |
 | `messages=[...]`                      | La conversación (ver *Concepto 2: Mensajes y roles*)                                                                                         |
 | `response.choices[0].message.content` | El texto de la respuesta                                                                                                                        |
+| `if __name__ == "__main__":`          | La pregunta solo se hace al ejecutar el archivo, no cuando otro archivo (un test) lo importa. Todos los niveles siguen esta forma (ver nivel 7)  |
+
+### Ejercicio del nivel 0
+
+Archivo: `ejercicios/00_probar_conexion.py`. Lo de los niveles anteriores ya viene resuelto: solo se completa lo nuevo.
+
+| TODO | Qué completar |
+| --- | --- |
+| **[1]** | Crear `client` con `base_url` y `api_key` |
+| **[2]** | Enviar el texto al modelo con `client.chat.completions.create(...)`: `model=MODELO` y un mensaje `user` |
+| **[3]** | Devolver el texto de la respuesta: `response.choices[0].message.content` |
+
+```bash
+pytest tests/test_nivel_00.py -v     # comprueba los TODO; cada fallo dice cuál revisar
+python ejercicios/00_probar_conexion.py
+```
+
+Cuando pasen los tests, comparar con `solucion/00_probar_conexion.py`.
+
+Este nivel no tiene sección *Lecciones*: solo comprueba la conexión. Los tests marcados `llm` necesitan el servidor de LM Studio en **Running**.
 
 ## Paso 6 – Ver las variables mientras se ejecuta (depurar en VS Code)
 
@@ -296,7 +349,7 @@ Se necesitan las extensiones **Python** y **Python Debugger** de Microsoft (se i
 
 Hacer clic a la izquierda del número de línea: aparece un **punto rojo** 🔴. El programa se detendrá **antes** de ejecutar esa línea.
 
-Por ejemplo, en `01_agente_basico.py`, en la línea:
+Por ejemplo, en `solucion/01_agente_basico.py` (o en tu ejercicio), en la línea:
 
 ```python
 try:
@@ -940,18 +993,23 @@ Se construye el agente **paso a paso**: el nivel 1 es el agente básico, y cada 
 | **7** | `07_tests_evaluacion.py` ✅     | Tests y evaluación                                                             | `pytest` y un conjunto de preguntas con la respuesta esperada | Mide el porcentaje de aciertos de cada modelo                                           |
 | **8** | `08_llm_as_judge.py` ✅         | LLM-as-a-Judge                                                                  | Un modelo evalúa las respuestas de otro                        | Evalúa respuestas abiertas, sin un valor exacto que comparar                           |
 
-✅ = disponible. Los niveles 1 a 5 forman el núcleo de un agente. Los niveles 6 a 8 lo acercan a un proyecto real.
+✅ = disponible, con su ejercicio. Los niveles 1 a 5 forman el núcleo de un agente. Los niveles 6 a 8 lo acercan a un proyecto real.
+
+El código de cada nivel es el de `solucion/`. Al final de cada nivel, la sección **Ejercicio** indica qué hay que completar en `ejercicios/` y cómo comprobarlo.
 
 ## Nivel 1 – Agente básico
 
 **Idea:** el agente más sencillo posible. El LLM extrae el número de cliente de la pregunta, Pydantic comprueba que es un entero válido y la herramienta busca el cliente. Une los cuatro conceptos de la *Parte 2*.
 
-Archivo `01_agente_basico.py`:
+Archivo `solucion/01_agente_basico.py`:
 
 ```python
 from openai import OpenAI
 from pydantic import BaseModel, ValidationError
 
+
+# Identificador del modelo en LM Studio (ver http://localhost:1234/v1/models)
+MODELO = "qwen2.5-7b-instruct-1m"
 
 # Conexión al servidor local de LM Studio (Model Server, puerto 1234)
 client = OpenAI(
@@ -960,10 +1018,12 @@ client = OpenAI(
 )
 
 
+# Contrato: lo que la herramienta acepta
 class BuscarClienteInput(BaseModel):
     id_cliente: int
 
 
+# Herramienta: busca un cliente por su número
 def buscar_cliente(input_data):
 
     clientes = {
@@ -978,60 +1038,68 @@ def buscar_cliente(input_data):
     )
 
 
-pregunta = input("Pregunta: ")
+# LLM: extrae el número de cliente de la pregunta (devuelve texto)
+def extraer_id(pregunta):
 
+    respuesta = client.chat.completions.create(
+        model=MODELO,
+        temperature=0,
+        messages=[
+            {
+                "role": "system",
+                "content":
+                '''
+                Extrae únicamente el número
+                del cliente.
 
-respuesta = client.chat.completions.create(
-    # Identificador del modelo en LM Studio (ver http://localhost:1234/v1/models)
-    model="qwen2.5-7b-instruct-1m",
-    temperature=0,
-    messages=[
-        {
-            "role": "system",
-            "content":
-            '''
-            Extrae únicamente el número
-            del cliente.
-
-            Responde sólo el número.
-            '''
-        },
-        # Ejemplos (few-shot): ayudan a que un modelo pequeño
-        # responda sólo con el número
-        {"role": "user", "content": "¿Quién es el cliente 7?"},
-        {"role": "assistant", "content": "7"},
-        {"role": "user", "content": "Datos del cliente número 15"},
-        {"role": "assistant", "content": "15"},
-        {
-            "role": "user",
-            "content": pregunta
-        }
-    ]
-)
-
-texto = respuesta.choices[0].message.content.strip()
-
-
-try:
-    id_cliente = int(texto)
-
-    entrada = BuscarClienteInput(
-        id_cliente=id_cliente
+                Responde sólo el número.
+                '''
+            },
+            # Ejemplos (few-shot): ayudan a que un modelo pequeño
+            # responda sólo con el número
+            {"role": "user", "content": "¿Quién es el cliente 7?"},
+            {"role": "assistant", "content": "7"},
+            {"role": "user", "content": "Datos del cliente número 15"},
+            {"role": "assistant", "content": "15"},
+            {
+                "role": "user",
+                "content": pregunta
+            }
+        ]
     )
 
-except (ValueError, ValidationError):
-    print()
-    print("El modelo no devolvió un número de cliente válido.")
-    print("Respuesta del modelo:", texto)
+    return respuesta.choices[0].message.content.strip()
 
-else:
-    resultado = buscar_cliente(
-        entrada
-    )
 
-    print()
-    print("Resultado:")
-    print(resultado)
+def main():
+    pregunta = input("Pregunta: ")
+
+    texto = extraer_id(pregunta)
+
+    try:
+        id_cliente = int(texto)
+
+        entrada = BuscarClienteInput(
+            id_cliente=id_cliente
+        )
+
+    except (ValueError, ValidationError):
+        print()
+        print("El modelo no devolvió un número de cliente válido.")
+        print("Respuesta del modelo:", texto)
+
+    else:
+        resultado = buscar_cliente(
+            entrada
+        )
+
+        print()
+        print("Resultado:")
+        print(resultado)
+
+
+if __name__ == "__main__":
+    main()
 ```
 
 Puntos clave:
@@ -1046,7 +1114,7 @@ Ejecutar:
 2. Con `(venv)` activo:
 
 ```bash
-python 01_agente_basico.py
+python solucion/01_agente_basico.py
 ```
 
 Ejemplo:
@@ -1091,6 +1159,24 @@ Con Llama 3.2 3B el modelo respondía cosas como *"No tengo información sobre u
 - **`int(texto)` es frágil.** Cualquier texto extra ("El número es 2") rompe la conversión. El nivel 2 lo resuelve pidiendo al modelo un JSON que cumpla el contrato.
 - **El tamaño del modelo importa.** Con las mismas instrucciones, Qwen 2.5 7B acertó todo y Llama 3.2 3B falló 2 de 5 preguntas.
 
+### Ejercicio del nivel 1
+
+Archivo: `ejercicios/01_agente_basico.py`. Lo de los niveles anteriores ya viene resuelto: solo se completa lo nuevo.
+
+| TODO | Qué completar |
+| --- | --- |
+| **[1]** | El contrato `BuscarClienteInput`: un campo `id_cliente` de tipo `int` |
+| **[2]** | La herramienta `buscar_cliente`: el nombre del cliente o `"Cliente no encontrado"` |
+| **[3]** | `extraer_id`: la llamada al modelo con `temperature=0` y **dos ejemplos few-shot** |
+| **[4]** | `main()`: convertir a `int`, validar con el contrato, llamar a la herramienta y capturar `ValueError` / `ValidationError` |
+
+```bash
+pytest tests/test_nivel_01.py -v     # comprueba los TODO; cada fallo dice cuál revisar
+python ejercicios/01_agente_basico.py
+```
+
+Cuando pasen los tests, comparar con `solucion/01_agente_basico.py`.
+
 ## Nivel 2 – Salida estructurada con el contrato
 
 **Idea:** en lugar de pedir "responde sólo el número" y esperar que el modelo obedezca, se le entrega el **contrato Pydantic convertido en esquema JSON**. El servidor (LM Studio) **obliga** al modelo a generar un JSON que cumpla ese esquema.
@@ -1108,7 +1194,7 @@ Se usan **dos contratos**:
 
 ¿Por qué `Optional[int]`? Si el esquema obliga a devolver siempre un entero, ante "Hola" el modelo **inventa un número** (en las pruebas devolvió `12345`), porque el formato no le permite decir "no hay ninguno". Con `Optional[int]` puede responder `null`.
 
-Archivo `02_salida_estructurada.py`:
+Archivo `solucion/02_salida_estructurada.py`:
 
 ```python
 from typing import Optional
@@ -1116,6 +1202,9 @@ from typing import Optional
 from openai import OpenAI
 from pydantic import BaseModel, ValidationError
 
+
+# Identificador del modelo en LM Studio (ver http://localhost:1234/v1/models)
+MODELO = "qwen2.5-7b-instruct-1m"
 
 # Conexión al servidor local de LM Studio (Model Server, puerto 1234)
 client = OpenAI(
@@ -1150,78 +1239,86 @@ def buscar_cliente(input_data):
     )
 
 
-pregunta = input("Pregunta: ")
+# LLM: extrae el número de cliente y responde con un JSON (devuelve el texto del JSON)
+def extraer(pregunta):
 
-
-respuesta = client.chat.completions.create(
-    # Identificador del modelo en LM Studio (ver http://localhost:1234/v1/models)
-    model="qwen2.5-7b-instruct-1m",
-    temperature=0,
-    messages=[
-        {
-            "role": "system",
-            "content":
-            '''
-            Extrae el número de cliente que aparece en el texto del usuario.
-            Si el texto no contiene ningún número de cliente, id_cliente debe ser null.
-            Ejemplos:
-            "¿Quién es el cliente 7?" -> {"id_cliente": 7}
-            "Datos del cliente número 15" -> {"id_cliente": 15}
-            "Buenos días" -> {"id_cliente": null}
-            '''
-        },
-        {
-            "role": "user",
-            "content": pregunta
+    respuesta = client.chat.completions.create(
+        model=MODELO,
+        temperature=0,
+        messages=[
+            {
+                "role": "system",
+                "content":
+                '''
+                Extrae el número de cliente que aparece en el texto del usuario.
+                Si el texto no contiene ningún número de cliente, id_cliente debe ser null.
+                Ejemplos:
+                "¿Quién es el cliente 7?" -> {"id_cliente": 7}
+                "Datos del cliente número 15" -> {"id_cliente": 15}
+                "Buenos días" -> {"id_cliente": null}
+                '''
+            },
+            {
+                "role": "user",
+                "content": pregunta
+            }
+        ],
+        # Salida estructurada: el servidor obliga al modelo a responder
+        # con un JSON que cumple el esquema del contrato ExtraccionCliente
+        response_format={
+            "type": "json_schema",
+            "json_schema": {
+                "name": "ExtraccionCliente",
+                "strict": True,
+                "schema": ExtraccionCliente.model_json_schema()
+            }
         }
-    ],
-    # Salida estructurada: el servidor obliga al modelo a responder
-    # con un JSON que cumple el esquema del contrato ExtraccionCliente
-    response_format={
-        "type": "json_schema",
-        "json_schema": {
-            "name": "ExtraccionCliente",
-            "strict": True,
-            "schema": ExtraccionCliente.model_json_schema()
-        }
-    }
-)
+    )
 
-texto = respuesta.choices[0].message.content
-print("JSON del modelo:", texto)
+    return respuesta.choices[0].message.content
 
 
-try:
-    extraccion = ExtraccionCliente.model_validate_json(texto)
+def main():
+    pregunta = input("Pregunta: ")
 
-except ValidationError as error:
-    print()
-    print("La respuesta del modelo no cumple el contrato:")
-    print(error)
+    texto = extraer(pregunta)
+    print("JSON del modelo:", texto)
 
-else:
-    if extraccion.id_cliente is None:
+    try:
+        extraccion = ExtraccionCliente.model_validate_json(texto)
+
+    except ValidationError as error:
         print()
-        print("La pregunta no menciona ningún número de cliente.")
+        print("La respuesta del modelo no cumple el contrato:")
+        print(error)
 
     else:
-        entrada = BuscarClienteInput(
-            id_cliente=extraccion.id_cliente
-        )
+        if extraccion.id_cliente is None:
+            print()
+            print("La pregunta no menciona ningún número de cliente.")
 
-        resultado = buscar_cliente(
-            entrada
-        )
+        else:
+            entrada = BuscarClienteInput(
+                id_cliente=extraccion.id_cliente
+            )
 
-        print()
-        print("Resultado:")
-        print(resultado)
+            resultado = buscar_cliente(
+                entrada
+            )
+
+            print()
+            print("Resultado:")
+            print(resultado)
+
+
+if __name__ == "__main__":
+    main()
 ```
 
 Ejecutar:
 
 ```bash
-python 02_salida_estructurada.py
+python solucion/02_salida_estructurada.py
 ```
 
 Resultados con Qwen 2.5 7B:
@@ -1250,6 +1347,23 @@ Conclusiones:
 - **La salida estructurada garantiza el formato, no que el dato sea correcto.** El JSON siempre es válido, pero el número puede estar mal o ser inventado.
 - **El diseño del contrato influye en el comportamiento del modelo.** Hay que darle una forma válida de decir "no lo sé" (`null`).
 - **Los ejemplos siguen siendo importantes**, también con salida estructurada.
+
+### Ejercicio del nivel 2
+
+Archivo: `ejercicios/02_salida_estructurada.py`. Lo de los niveles anteriores ya viene resuelto: solo se completa lo nuevo.
+
+| TODO | Qué completar |
+| --- | --- |
+| **[1]** | El contrato `ExtraccionCliente`: `id_cliente: Optional[int]`, sin valor por defecto |
+| **[2]** | El argumento `response_format` con el esquema del contrato (`model_json_schema()`) y `"strict": True` |
+| **[3]** | `main()`: validar el JSON y decidir: no cumple el contrato, no hay número, o buscar el cliente |
+
+```bash
+pytest tests/test_nivel_02.py -v     # comprueba los TODO; cada fallo dice cuál revisar
+python ejercicios/02_salida_estructurada.py
+```
+
+Cuando pasen los tests, comparar con `solucion/02_salida_estructurada.py`.
 
 ---
 
@@ -1298,13 +1412,15 @@ class ExtraccionCliente(BaseModel):
 
 `gt=0` es una **regla de negocio**: los números de cliente son positivos. Un contrato no solo comprueba tipos; también puede comprobar reglas.
 
-Archivo `03_reintento_validacion.py`:
+Archivo `solucion/03_reintento_validacion.py`:
 
 ```python
-from typing import Optional
+# Importaciones de librerías estándar y de terceros
 
-from openai import OpenAI
-from pydantic import BaseModel, Field, StrictInt, ValidationError
+from typing import Optional # Para el tipo Optional de Pydantic
+
+from openai import OpenAI   # Para conectarse al servidor local de LM Studio
+from pydantic import BaseModel, Field, StrictInt, ValidationError # Para definir contratos de validación de datos de entrada y salida
 
 
 # Conexión al servidor local de LM Studio (Model Server, puerto 1234)
@@ -1366,8 +1482,8 @@ def describir_errores(error):
     # Convierte el ValidationError de Pydantic en un texto corto y claro
     # para el modelo (sin las URLs de la documentación de Pydantic)
     lineas = []
-    for e in error.errors(include_url=False):
-        campo = ".".join(str(parte) for parte in e["loc"]) or "respuesta"
+    for e in error.errors(include_url=False): 
+        campo = ".".join(str(parte) for parte in e["loc"]) or "respuesta" 
         lineas.append(f"- {campo}: {e['msg']}")
     return "\n".join(lineas)
 
@@ -1421,35 +1537,46 @@ def extraer_cliente(pregunta):
     return None
 
 
-pregunta = input("Pregunta: ")
 
-extraccion = extraer_cliente(pregunta)
+#================================ Programa principal =============================#
 
-print()
+def main():
 
-if extraccion is None:
-    print(f"El modelo no dio una respuesta válida en {MAX_INTENTOS} intentos.")
+    # Se pide al usuario una pregunta y se extrae el número de cliente
+    pregunta = input("Pregunta: ")
 
-elif extraccion.id_cliente is None:
-    print("La pregunta no menciona ningún número de cliente.")
+    extraccion = extraer_cliente(pregunta) # Se intenta extraer el número de cliente con reintentos y validación
 
-else:
-    entrada = BuscarClienteInput(
-        id_cliente=extraccion.id_cliente
-    )
+    print()
 
-    resultado = buscar_cliente(
-        entrada
-    )
+    # Validar el resultado de la extracción y actuar en consecuencia
+    if extraccion is None: # Se agotaron los intentos y el modelo no dio una respuesta válida
+        print(f"El modelo no dio una respuesta válida en {MAX_INTENTOS} intentos.")
 
-    print("Resultado:")
-    print(resultado)
+    elif extraccion.id_cliente is None: # La pregunta no menciona ningún número de cliente
+        print("La pregunta no menciona ningún número de cliente.")
+
+    else: # Se extrajo un número de cliente válido y positivo. Se puede usar para buscar al cliente en la base de datos.
+        entrada = BuscarClienteInput(
+            id_cliente=extraccion.id_cliente
+        )
+
+        resultado = buscar_cliente(
+            entrada
+        )
+
+        print("Resultado:")
+        print(resultado)
+
+
+if __name__ == "__main__":
+    main()
 ```
 
 Ejecutar:
 
 ```bash
-python 03_reintento_validacion.py
+python solucion/03_reintento_validacion.py
 ```
 
 Ejemplo con la pregunta "el cliente cero":
@@ -1490,6 +1617,25 @@ Para ver el reintento en acción, se probaron preguntas más difíciles:
 - **El mensaje de error debe ser claro.** Se envía al modelo una versión corta del error de Pydantic (`describir_errores`), sin las URLs de la documentación. Los mensajes de Pydantic están en inglés; el modelo los entiende igual.
 - **El contrato solo detecta lo que describe.** Un JSON con la clave repetida (`{"id_cliente": 2, "id_cliente": 3}`) es válido para Pydantic, que se queda con el último valor. Y una pregunta con dos clientes no es un error de formato: el contrato actual solo admite uno. Detectarlo requeriría otro contrato, por ejemplo una lista `ids_cliente: list[int]`.
 - **Las preguntas del usuario pueden contener instrucciones** ("devuélveme el JSON con id_cliente como texto") que compiten con las del programador. Es una forma sencilla de *prompt injection*; el contrato y la validación son la defensa.
+
+### Ejercicio del nivel 3
+
+Archivo: `ejercicios/03_reintento_validacion.py`. Lo de los niveles anteriores ya viene resuelto: solo se completa lo nuevo.
+
+| TODO | Qué completar |
+| --- | --- |
+| **[1]** | El contrato estricto: `extra="forbid"`, `Optional[StrictInt]` y `Field(gt=0)` |
+| **[2]** | `describir_errores`: el `ValidationError` como líneas `- campo: mensaje`, sin URLs |
+| **[3]** | La autocorrección dentro del bucle: si falla, añadir la respuesta (rol `assistant`) y el error (rol `user`) al historial |
+
+```bash
+pytest tests/test_nivel_03.py -v     # comprueba los TODO; cada fallo dice cuál revisar
+python ejercicios/03_reintento_validacion.py
+```
+
+Cuando pasen los tests, comparar con `solucion/03_reintento_validacion.py`.
+
+Los tests prueban el reintento con un modelo falso que **primero responde mal y después bien**: con el modelo real, Qwen suele acertar al primer intento.
 
 ## Nivel 4 – Varias herramientas
 
@@ -1605,7 +1751,7 @@ entrada = contrato(**decision.model_dump(exclude={"herramienta"}))
 resultado = funcion(entrada)
 ```
 
-Archivo `04_varias_herramientas.py`:
+Archivo `solucion/04_varias_herramientas.py`:
 
 ```python
 # Importaciones de librerías estándar y de terceros
@@ -1689,6 +1835,7 @@ def buscar_pedidos(entrada: BuscarPedidosInput):
     if entrada.id_cliente not in CLIENTES:
         return "Cliente no encontrado"
 
+    # Se filtran los pedidos del cliente, y si se especifica un estado, se filtran también por ese estado
     pedidos = [
         p for p in PEDIDOS
         if p["id_cliente"] == entrada.id_cliente
@@ -1735,6 +1882,7 @@ class SinHerramienta(BaseModel):
     herramienta: Literal["ninguna"]
 
 
+# Esta unión permite que Pydantic elija el contrato correcto según el valor del campo "herramienta"
 Decision = Annotated[
     Union[UsarBuscarCliente, UsarBuscarPedidos, UsarSaldoCliente, SinHerramienta],
     Field(discriminator="herramienta")
@@ -1752,6 +1900,7 @@ HERRAMIENTAS = {
 }
 
 
+# PREFIJO DE INSTRUCCIONES PARA EL MODELO
 INSTRUCCIONES = '''
 Eres un asistente que elige la herramienta adecuada para responder
 la pregunta del usuario sobre clientes de una tienda.
@@ -1779,6 +1928,7 @@ Ejemplos:
 '''
 
 
+# Función auxiliar para convertir los errores de validación de Pydantic en un texto legible
 def describir_errores(error):
     # Convierte el ValidationError de Pydantic en un texto corto y claro
     # para el modelo (sin las URLs de la documentación de Pydantic)
@@ -1789,6 +1939,7 @@ def describir_errores(error):
     return "\n".join(lineas)
 
 
+# Función que pregunta al modelo qué herramienta usar y valida la respuesta con Pydantic
 def elegir_herramienta(pregunta):
 
     messages = [
@@ -1835,35 +1986,45 @@ def elegir_herramienta(pregunta):
     return None
 
 
-pregunta = input("Pregunta: ")
+##==================================================================================================================##
+## Programa principal desde la línea de comandos: pide una pregunta, llama al modelo y ejecuta la herramienta elegida.
+##==================================================================================================================##
 
-decision = elegir_herramienta(pregunta)
+def main():
 
-print()
+    pregunta = input("Pregunta: ")
 
-if decision is None:
-    print(f"El modelo no dio una respuesta válida en {MAX_INTENTOS} intentos.")
+    decision = elegir_herramienta(pregunta)
 
-elif decision.herramienta == "ninguna":
-    print("No tengo una herramienta para responder esa pregunta.")
+    print()
 
-else:
-    funcion, contrato = HERRAMIENTAS[decision.herramienta]
+    if decision is None:
+        print(f"El modelo no dio una respuesta válida en {MAX_INTENTOS} intentos.")
 
-    # Se construye la entrada de la herramienta con SU contrato
-    # (todos los campos de la decisión menos "herramienta")
-    entrada = contrato(**decision.model_dump(exclude={"herramienta"}))
+    elif decision.herramienta == "ninguna":
+        print("No tengo una herramienta para responder esa pregunta.")
 
-    print(f"Herramienta: {decision.herramienta}")
-    print(f"Entrada:     {entrada.model_dump()}")
-    print("Resultado:")
-    print(funcion(entrada))
+    else:
+        funcion, contrato = HERRAMIENTAS[decision.herramienta]
+
+        # Se construye la entrada de la herramienta con SU contrato
+        # (todos los campos de la decisión menos "herramienta")
+        entrada = contrato(**decision.model_dump(exclude={"herramienta"}))
+
+        print(f"Herramienta: {decision.herramienta}")
+        print(f"Entrada:     {entrada.model_dump()}")
+        print("Resultado:")
+        print(funcion(entrada))
+
+
+if __name__ == "__main__":
+    main()
 ```
 
 Ejecutar:
 
 ```bash
-python 04_varias_herramientas.py
+python solucion/04_varias_herramientas.py
 ```
 
 Ejemplo:
@@ -1924,6 +2085,26 @@ Se repitieron las 10 preguntas. Las 7 normales siguieron en 7/7. Los casos difí
 - **Pero un modelo pequeño puede "arreglar" el error de la peor manera.** Llama no eligió `ninguna`: **quitó el filtro** `estado` para que el JSON fuera válido. El contrato lo aceptó (`estado` es opcional) y el usuario recibió *todos* los pedidos cuando preguntó por los cancelados. Es una respuesta **válida pero falsa**, peor que un error, porque no se nota. Detectarlo requiere comparar la respuesta con la pregunta: es lo que hacen los tests (nivel 7) y el LLM-as-a-Judge (nivel 8).
 - **Un JSON válido puede tener un dato inventado.** Ante "¿Quién es Ana García?", Llama inventó el cliente `1234`. El contrato solo pide un entero positivo, así que lo aceptó. La validación comprueba la **forma**, no la **verdad**.
 - **Una decisión = una herramienta.** Cuando la pregunta necesita dos herramientas, los dos modelos devolvieron dos JSON seguidos, que no cumplen el contrato. El *Tool Calling* del nivel 5 permite que el modelo pida varias herramientas en una misma respuesta.
+
+### Ejercicio del nivel 4
+
+Archivo: `ejercicios/04_varias_herramientas.py`. Lo de los niveles anteriores ya viene resuelto: solo se completa lo nuevo.
+
+| TODO | Qué completar |
+| --- | --- |
+| **[1]** | Las opciones `UsarBuscarPedidos`, `UsarSaldoCliente` y `SinHerramienta`, cada una con su `Literal` |
+| **[2]** | `Decision`: la unión con `Field(discriminator="herramienta")`, y `validador_decision = TypeAdapter(Decision)` |
+| **[3]** | El registro `HERRAMIENTAS`: nombre → (función, contrato de entrada) |
+| **[4]** | `main()`: ejecutar la herramienta elegida usando el registro, sin un `if` por herramienta |
+
+```bash
+pytest tests/test_nivel_04.py -v     # comprueba los TODO; cada fallo dice cuál revisar
+python ejercicios/04_varias_herramientas.py
+```
+
+Cuando pasen los tests, comparar con `solucion/04_varias_herramientas.py`.
+
+Sin el discriminador el programa funciona igual, pero un nombre de herramienta inventado da varios errores confusos en lugar de uno claro: hay un test para eso.
 
 ## Nivel 5 – Tool Calling
 
@@ -2074,7 +2255,7 @@ messages.append({
 
 Un **agente** es este bucle: llamar al modelo, ejecutar lo que pide, devolverle los resultados y repetir hasta que responda con texto. `MAX_VUELTAS` evita que el bucle sea infinito si el modelo no termina nunca (con Llama ocurrió, ver resultados).
 
-Archivo `05_tool_calling.py`:
+Archivo `solucion/05_tool_calling.py`:
 
 ```python
 # Importaciones de librerías estándar y de terceros
@@ -2326,19 +2507,24 @@ def agente(pregunta):
 
 # Prueba del agente con una pregunta del usuario
 
-pregunta = input("Pregunta: ")
+def main():
+    pregunta = input("Pregunta: ")
 
-respuesta_final = agente(pregunta)
+    respuesta_final = agente(pregunta)
 
-print()
-print("Respuesta:")
-print(respuesta_final)
+    print()
+    print("Respuesta:")
+    print(respuesta_final)
+
+
+if __name__ == "__main__":
+    main()
 ```
 
 Ejecutar:
 
 ```bash
-python 05_tool_calling.py
+python solucion/05_tool_calling.py
 ```
 
 Ejemplo:
@@ -2384,6 +2570,27 @@ Las mismas 10 preguntas del nivel 4:
 - **Las instrucciones también controlan el bucle.** Añadir *"Cuando ya tengas los resultados, NO vuelvas a llamarlas"* hizo que Llama terminara en más preguntas (por ejemplo, el saldo del cliente 9), aunque no lo arregló del todo.
 - **Responder en lenguaje natural abre la puerta a inventar detalles.** Qwen añadió *"hace algún tiempo"* y Llama respondió con un pedido que no existe. En los niveles 1 a 4 el resultado salía directamente de la herramienta; ahora pasa por el modelo. Comprobar estas respuestas es el objetivo de los niveles 7 (tests) y 8 (LLM-as-a-Judge).
 - **El esquema limita los valores, pero no evita respuestas engañosas.** Con "cancelados", Qwen usó `"pendiente"` (un valor permitido) y concluyó *"no tiene pedidos cancelados"*. La respuesta es cierta, pero por casualidad: no consultó lo que se preguntaba.
+
+### Ejercicio del nivel 5
+
+Archivo: `ejercicios/05_tool_calling.py`. Lo de los niveles anteriores ya viene resuelto: solo se completa lo nuevo.
+
+| TODO | Qué completar |
+| --- | --- |
+| **[1]** | La lista `TOOLS` a partir del registro: nombre, descripción y `parameters` (esquema del contrato) |
+| **[2]** | `ejecutar_herramienta`: validar los argumentos y, si no cumplen, **devolver el error como texto** para el modelo |
+| **[3]** | Enviar `tools=TOOLS` y reconocer la respuesta final (sin `tool_calls`) |
+| **[4]** | Guardar en el historial el mensaje del modelo con sus `tool_calls` (rol `assistant`) |
+| **[5]** | Añadir cada resultado con el rol `tool` y su `tool_call_id` |
+
+```bash
+pytest tests/test_nivel_05.py -v     # comprueba los TODO; cada fallo dice cuál revisar
+python ejercicios/05_tool_calling.py
+```
+
+Cuando pasen los tests, comparar con `solucion/05_tool_calling.py`.
+
+Los tests imitan al modelo pidiendo una o varias herramientas, así que se prueba el bucle completo sin LM Studio.
 
 ## Nivel 6 – Datos reales con SQLite
 
@@ -2469,7 +2676,7 @@ Pregunta: "¿Qué pedidos pendientes tiene Pedro?"
 [Vuelta 3] Respuesta final
 ```
 
-Archivo `06_datos_reales.py`:
+Archivo `solucion/06_datos_reales.py`:
 
 ```python
 # Importaciones de librerías estándar y de terceros
@@ -2802,11 +3009,7 @@ def agente(pregunta):
     return f"El agente no terminó en {MAX_VUELTAS} vueltas."
 
 
-# Esta parte solo se ejecuta al lanzar el archivo directamente
-# (python 06_datos_reales.py). Si otro programa lo importa, como los tests
-# del nivel 7, no se ejecuta: así puede usar sus funciones sin que se quede
-# esperando una pregunta.
-if __name__ == "__main__":
+def main():
 
     # NUEVO: se crea la base de datos antes de empezar (solo la primera vez)
     crear_base_de_datos()
@@ -2818,12 +3021,20 @@ if __name__ == "__main__":
     print()
     print("Respuesta:")
     print(respuesta_final)
+
+
+# main() solo se ejecuta al lanzar el archivo directamente
+# (python solucion/06_datos_reales.py). Si otro programa lo importa, como los
+# tests del nivel 7, no se ejecuta: así puede usar sus funciones sin que se
+# quede esperando una pregunta.
+if __name__ == "__main__":
+    main()
 ```
 
 Ejecutar:
 
 ```bash
-python 06_datos_reales.py
+python solucion/06_datos_reales.py
 ```
 
 La primera vez aparece `(Base de datos creada: tienda.db)` y el archivo se crea en la carpeta del proyecto.
@@ -2905,6 +3116,28 @@ Siguen igual que en el nivel 5 los dos casos engañosos de Qwen: "cancelados" (b
 - **El contrato y la base de datos deben coincidir.** El `Literal` de `estado` y el `CHECK` de la tabla tienen los mismos tres valores. Si se añade un estado nuevo (por ejemplo, `cancelado`), hay que cambiarlo en los dos sitios.
 - **Más herramientas, más exigencia para el modelo.** Con 4 herramientas, Llama 3.2 3B pasó de 3/10 a 0/14.
 
+### Ejercicio del nivel 6
+
+Archivo: `ejercicios/06_datos_reales.py`. Lo de los niveles anteriores ya viene resuelto: solo se completa lo nuevo.
+
+| TODO | Qué completar |
+| --- | --- |
+| **[1]** | `crear_base_de_datos`: tablas con `executescript`, datos con `executemany` y `commit()` |
+| **[2]** | `consultar`: `execute(sql, parametros).fetchall()` |
+| **[3]** | El contrato `BuscarClientePorNombreInput`: `nombre` de 2 a 50 caracteres, con `description` |
+| **[4]** | `buscar_cliente_por_nombre` con `LIKE ?` y el patrón `%nombre%` como **parámetro** |
+| **[5]** | El filtro opcional por estado en `buscar_pedidos`: `" AND estado = ?"` |
+| **[6]** | Registrar la herramienta nueva en `HERRAMIENTAS` |
+
+```bash
+pytest tests/test_nivel_06.py -v     # comprueba los TODO; cada fallo dice cuál revisar
+python ejercicios/06_datos_reales.py
+```
+
+Cuando pasen los tests, comparar con `solucion/06_datos_reales.py`.
+
+Los tests usan una base de datos temporal (nunca tocan `tienda.db`) y comprueban que los valores van como parámetros: si el nombre se mete dentro del SQL con una f-string, falla el test de **inyección SQL**.
+
 ## Nivel 7 – Tests y evaluación
 
 **Idea:** hasta ahora, cada nivel se probaba **a mano**: se escribía una pregunta, se leía la respuesta y se anotaba en una tabla. En este nivel, esas pruebas se convierten en **tests automáticos** con `pytest`. Un solo comando comprueba todo el agente y da el **porcentaje de aciertos**.
@@ -2917,7 +3150,7 @@ Se prueba el agente del nivel 6 (`06_datos_reales.py`) con **dos tipos de tests*
 | **Evaluación del agente** | Un conjunto de preguntas con la respuesta esperada: qué herramientas usa, con qué datos y qué dice la respuesta | Sí | ~5 segundos por pregunta | No: el modelo puede variar |
 
 ```text
-pytest 07_tests_evaluacion.py
+pytest solucion/07_tests_evaluacion.py
    │
    ├── Parte 1: tests unitarios (sin LM Studio)
    │      contrato rechaza id 0, "2", 2.5 ...  ✅
@@ -2939,37 +3172,48 @@ pytest 07_tests_evaluacion.py
 pip install -r requirements.txt
 ```
 
-**2. Cambio en `06_datos_reales.py`.** Para que los tests puedan **importar** el agente, la parte que pide la pregunta se mueve dentro de `if __name__ == "__main__":`:
+**2. El agente debe poder importarse.** Para que los tests puedan **importar** `06_datos_reales.py`, la parte que pide la pregunta está en una función `main()`, que solo se llama dentro de `if __name__ == "__main__":`:
 
 ```python
-if __name__ == "__main__":
+def main():
     crear_base_de_datos()
     pregunta = input("Pregunta: ")
     ...
+
+
+if __name__ == "__main__":
+    main()
 ```
 
-| Cómo se usa el archivo | `__name__` vale | ¿Se ejecuta el bloque? |
+| Cómo se usa el archivo | `__name__` vale | ¿Se ejecuta `main()`? |
 |---|---|---|
-| `python 06_datos_reales.py` | `"__main__"` | Sí: pide la pregunta, como antes |
+| `python solucion/06_datos_reales.py` | `"__main__"` | Sí: pide la pregunta, como antes |
 | Lo importa otro archivo (los tests) | El nombre del módulo | No: solo se cargan las funciones |
 
-Sin este cambio, al importar el agente se ejecutaría `input()` y los tests se quedarían esperando una pregunta.
+Sin esto, al importar el agente se ejecutaría `input()` y los tests se quedarían esperando una pregunta. En este proyecto **todos los niveles** tienen esta forma, para que los tests de verificación de los ejercicios puedan importarlos.
 
 **3. Archivo `pytest.ini`.** Configura pytest para este proyecto:
 
 ```ini
 [pytest]
-# Archivo de tests del proyecto (no sigue el patrón test_*.py)
-python_files = 07_tests_evaluacion.py
+# "pytest" sin argumentos ejecuta los tests de verificación de los ejercicios (carpeta tests/).
+testpaths = tests
+
+# test_nivel_XX.py: verificación de los ejercicios.
+# 07_tests_evaluacion.py: el archivo de tests del nivel 7. Se ejecuta indicando su ruta:
+#   pytest ejercicios/07_tests_evaluacion.py     (los tests que escribes tú)
+#   pytest solucion/07_tests_evaluacion.py
+python_files = test_*.py 07_tests_evaluacion.py
 
 markers =
     llm: tests que llaman al modelo de LM Studio (lentos y pueden variar entre ejecuciones)
 ```
 
-- `python_files`: por defecto, pytest solo busca archivos que se llamen `test_*.py` o `*_test.py`. Así también encuentra `07_tests_evaluacion.py` al escribir solo `pytest`.
+- `testpaths`: la carpeta que pytest recorre al escribir solo `pytest`: los tests de verificación de los ejercicios (`tests/`).
+- `python_files`: por defecto, pytest solo reconoce como tests los archivos `test_*.py` o `*_test.py`. Así también reconoce `07_tests_evaluacion.py`, que se ejecuta indicando su ruta: `pytest solucion/07_tests_evaluacion.py`.
 - `markers`: declara la marca `llm`, que permite ejecutar por separado los tests que usan el modelo.
 
-**4. Archivo `conftest.py`.** pytest, por sí solo, muestra cuántos tests pasaron y fallaron, pero **no el porcentaje de aciertos**. `conftest.py` es un archivo que pytest lee automáticamente; aquí define una función (*hook*) que pytest llama al terminar, y que añade este resumen:
+**4. Archivo `conftest.py`** (en `solucion/`, con una copia en `ejercicios/`). pytest, por sí solo, muestra cuántos tests pasaron y fallaron, pero **no el porcentaje de aciertos**. `conftest.py` es un archivo que pytest lee automáticamente; aquí define una función (*hook*) que pytest llama al terminar, y que añade este resumen:
 
 ```text
 ======================= Tests unitarios (sin el modelo) =======================
@@ -3106,15 +3350,15 @@ agente.agente(pregunta)
 
 Los argumentos se **normalizan** con el contrato antes de compararlos, para que `{"id_cliente": 3}` y `{"id_cliente": 3, "estado": null}` cuenten como iguales.
 
-Archivo `07_tests_evaluacion.py`:
+Archivo `solucion/07_tests_evaluacion.py`:
 
 ```python
 # Nivel 7 – Tests y evaluación del agente del nivel 6
 #
 # Ejecutar:
-#   pytest 07_tests_evaluacion.py -v                 (todos los tests)
-#   pytest 07_tests_evaluacion.py -v -m "not llm"    (solo los rápidos, sin el modelo)
-#   pytest 07_tests_evaluacion.py -v -m llm          (solo la evaluación con el modelo)
+#   pytest solucion/07_tests_evaluacion.py -v                 (todos los tests)
+#   pytest solucion/07_tests_evaluacion.py -v -m "not llm"    (solo los rápidos, sin el modelo)
+#   pytest solucion/07_tests_evaluacion.py -v -m llm          (solo la evaluación con el modelo)
 
 import importlib.util
 import json
@@ -3130,8 +3374,11 @@ from pydantic import ValidationError
 # ---------------------------------------------------------------------------
 # "import 06_datos_reales" no es válido en Python (un nombre no puede empezar
 # por un número), así que se carga el archivo con importlib.
+# Con la variable de entorno RUTA_AGENTE se puede evaluar otro archivo, por
+# ejemplo tu propio nivel 6:
+#   PowerShell:  $env:RUTA_AGENTE="ejercicios/06_datos_reales.py"
 
-RUTA_AGENTE = Path(__file__).with_name("06_datos_reales.py")
+RUTA_AGENTE = Path(os.environ.get("RUTA_AGENTE") or Path(__file__).with_name("06_datos_reales.py"))
 especificacion = importlib.util.spec_from_file_location("agente", RUTA_AGENTE)
 agente = importlib.util.module_from_spec(especificacion)
 especificacion.loader.exec_module(agente)
@@ -3216,11 +3463,12 @@ def test_buscar_cliente_por_nombre_parcial(bd_de_prueba):
 
 
 def test_buscar_pedidos_filtrados_por_estado(bd_de_prueba):
-    entrada = agente.BuscarPedidosInput(id_cliente=3, estado="pendiente")
-    assert agente.buscar_pedidos(entrada) == (
-        "Pedido 104: Teclado (pendiente)\n"
-        "Pedido 105: Webcam (pendiente)"
-    )
+    # Se usa el cliente 1 porque tiene un pedido entregado y uno pendiente:
+    # si el filtro no funcionara, aparecería también el entregado. (Con el
+    # cliente 3, cuyos pedidos están todos pendientes, el test pasaría
+    # igual con el filtro roto.)
+    entrada = agente.BuscarPedidosInput(id_cliente=1, estado="pendiente")
+    assert agente.buscar_pedidos(entrada) == "Pedido 102: Mouse (pendiente)"
 
 
 def test_saldo_cliente(bd_de_prueba):
@@ -3393,7 +3641,7 @@ Los tests se ejecutan desde la **terminal de VS Code**.
 **Paso 1 – Abrir la terminal.** Menú **Terminal → New Terminal**. Se abre abajo, ya situada en la carpeta del proyecto:
 
 ```text
-PS C:\PROYECTOS_VSCODE_P\WKS_CODIGO_FACILITO_GHAIDEV\CLASE0\CONTRATO_EJ6>
+PS C:\PROYECTOS_VSCODE_P\WKS_CODIGO_FACILITO_GHAIDEV\CLASE0\how-to-agente-ia-local-python-x>
 ```
 
 **Paso 2 – Activar el entorno virtual:**
@@ -3405,7 +3653,7 @@ venv\Scripts\activate
 Al principio de la línea debe aparecer `(venv)`:
 
 ```text
-(venv) PS C:\PROYECTOS_VSCODE_P\...\CONTRATO_EJ6>
+(venv) PS C:\PROYECTOS_VSCODE_P\...\how-to-agente-ia-local-python-x>
 ```
 
 Es necesario porque pytest está instalado **dentro** del entorno virtual. Sin `(venv)`, la terminal no lo encuentra.
@@ -3413,16 +3661,16 @@ Es necesario porque pytest está instalado **dentro** del entorno virtual. Sin `
 **Paso 3 – Ejecutar los tests rápidos (sin el modelo):**
 
 ```powershell
-pytest -v -m "not llm"
+pytest solucion/07_tests_evaluacion.py -v -m "not llm"
 ```
 
 En 1 o 2 segundos aparece:
 
 ```text
-07_tests_evaluacion.py::test_contrato_acepta_un_id_valido PASSED         [  6%]
-07_tests_evaluacion.py::test_contrato_rechaza_ids_invalidos[{"id_cliente": 0}] PASSED [ 13%]
+solucion/07_tests_evaluacion.py::test_contrato_acepta_un_id_valido PASSED         [  6%]
+solucion/07_tests_evaluacion.py::test_contrato_rechaza_ids_invalidos[{"id_cliente": 0}] PASSED [ 13%]
 ...
-07_tests_evaluacion.py::test_inyeccion_sql_no_devuelve_clientes PASSED   [100%]
+solucion/07_tests_evaluacion.py::test_inyeccion_sql_no_devuelve_clientes PASSED   [100%]
 
 ======================= Tests unitarios (sin el modelo) =======================
 Aciertos: 15 de 15 (100 %)
@@ -3440,17 +3688,17 @@ Aciertos: 15 de 15 (100 %)
 **Paso 4 – Ejecutar la evaluación con el modelo.** Primero, en LM Studio, cargar Qwen y comprobar que el servidor está en **Running**. Después:
 
 ```powershell
-pytest -v -m llm
+pytest solucion/07_tests_evaluacion.py -v -m llm
 ```
 
 Tarda alrededor de **1 minuto** (hace 10 preguntas al modelo):
 
 ```text
-07_tests_evaluacion.py::test_agente[cliente_2-1] PASSED                  [ 10%]
-07_tests_evaluacion.py::test_agente[pendientes_cliente_3-1] PASSED       [ 20%]
+solucion/07_tests_evaluacion.py::test_agente[cliente_2-1] PASSED                  [ 10%]
+solucion/07_tests_evaluacion.py::test_agente[pendientes_cliente_3-1] PASSED       [ 20%]
 ...
-07_tests_evaluacion.py::test_agente[estado_inexistente-1] XFAIL (Qwe...) [ 90%]
-07_tests_evaluacion.py::test_agente[sin_datos_inventados-1] PASSED       [100%]
+solucion/07_tests_evaluacion.py::test_agente[estado_inexistente-1] XFAIL (Qwe...) [ 90%]
+solucion/07_tests_evaluacion.py::test_agente[sin_datos_inventados-1] PASSED       [100%]
 
 =============== Evaluación del agente (qwen2.5-7b-instruct-1m) ================
 Aciertos: 9 de 10 (90 %)
@@ -3482,10 +3730,10 @@ El pedido fue entregado hace algún tiempo.
 | Quiero... | Escribo |
 |---|---|
 | Activar el entorno (una vez por terminal) | `venv\Scripts\activate` |
-| Probar contratos y herramientas (rápido, sin LM Studio) | `pytest -v -m "not llm"` |
-| Evaluar al agente con el modelo | `pytest -v -m llm` |
-| Todo junto | `pytest -v` |
-| Un solo caso (`-k` filtra por nombre) | `pytest -v -m llm -k pedidos_por_nombre` |
+| Probar contratos y herramientas (rápido, sin LM Studio) | `pytest solucion/07_tests_evaluacion.py -v -m "not llm"` |
+| Evaluar al agente con el modelo | `pytest solucion/07_tests_evaluacion.py -v -m llm` |
+| Todo junto | `pytest solucion/07_tests_evaluacion.py -v` |
+| Un solo caso (`-k` filtra por nombre) | `pytest solucion/07_tests_evaluacion.py -v -m llm -k pedidos_por_nombre` |
 
 `-v` (*verbose*) muestra cada test en una línea; sin `-v` solo se ve un punto por test.
 
@@ -3494,7 +3742,7 @@ Para evaluar otro modelo, o repetir cada pregunta varias veces, se usan variable
 ```powershell
 $env:MODELO = "llama-3.2-3b-instruct"   # modelo a evaluar (por defecto, Qwen)
 $env:REPETICIONES = "3"                 # cuántas veces se repite cada pregunta
-pytest -v -m llm
+pytest solucion/07_tests_evaluacion.py -v -m llm
 ```
 
 ### Si algo sale mal
@@ -3534,12 +3782,21 @@ Los dos fallos de Qwen son los dos casos engañosos encontrados a mano en los ni
 Se hizo la prueba en una copia del proyecto: se cambió la consulta de `buscar_cliente_por_nombre` por una con f-string (insegura, ver nivel 6) y se ejecutaron los tests unitarios:
 
 ```text
-FAILED 07_tests_evaluacion.py::test_inyeccion_sql_no_devuelve_clientes
+FAILED solucion/07_tests_evaluacion.py::test_inyeccion_sql_no_devuelve_clientes
 AssertionError: assert 'Cliente 1: J...: Pedro López' == 'No hay clien...on ese nombre'
 1 failed, 14 passed
 ```
 
 El test detectó el cambio peligroso en menos de un segundo. Este es el valor principal de los tests: avisan cuando **un cambio rompe algo que antes funcionaba** (*tests de regresión*).
+
+**La misma prueba, con todos los errores posibles.** Al preparar el ejercicio de este nivel se repitió de forma sistemática: se crearon 8 copias del agente, cada una con **un** error puesto a propósito (*mutantes*: sin `gt=0`, `int` en lugar de `StrictInt`, el filtro por estado roto, el SQL con f-string…), y se ejecutaron los tests unitarios contra cada una. 7 de los 8 errores se detectaron. El que sobrevivió fue el **filtro por estado roto**: `test_buscar_pedidos_filtrados_por_estado` usaba el cliente 3, y **todos** sus pedidos están pendientes, así que con el filtro o sin él el resultado era el mismo. Se cambió al cliente 1, que tiene un pedido entregado y otro pendiente:
+
+```python
+entrada = agente.BuscarPedidosInput(id_cliente=1, estado="pendiente")
+assert agente.buscar_pedidos(entrada) == "Pedido 102: Mouse (pendiente)"
+```
+
+Con ese cambio, los tests detectan los 8 errores.
 
 ### Lecciones del nivel 7
 
@@ -3551,6 +3808,32 @@ El test detectó el cambio peligroso en menos de un segundo. Este es el valor pr
 - **Los fallos conocidos se convierten en casos.** "cancelados" y "hace algún tiempo" se encontraron a mano; ahora forman parte del conjunto y no se olvidarán.
 - **Los tests no deben depender de datos que cambian.** Cada test crea su propia base de datos con los datos iniciales (`tmp_path` + `monkeypatch`).
 - **`if __name__ == "__main__":`** permite que un archivo sea a la vez un programa y un módulo que otros pueden importar.
+- **Un test que nunca falla no protege de nada.** Que un test pase no basta: hay que comprobar que **falla** cuando el código está mal. Los datos de prueba deben poder distinguir lo correcto de lo incorrecto (un cliente con pedidos de varios estados para probar un filtro).
+
+### Ejercicio del nivel 7
+
+En este nivel **los tests los escribe el alumno**. Archivo: `ejercicios/07_tests_evaluacion.py`. Prueba el agente de `solucion/06_datos_reales.py`, así que no depende de haber terminado el nivel 6 (para probar el propio: `$env:RUTA_AGENTE="ejercicios/06_datos_reales.py"`).
+
+| TODO | Qué completar |
+| --- | --- |
+| **[1]** | La fixture `bd_de_prueba`: una base de datos nueva en `tmp_path` para cada test |
+| **[2]** | Los JSON que el contrato debe **rechazar**: uno por cada regla (`gt=0`, `StrictInt`, `extra="forbid"`, campo obligatorio) |
+| **[3]** | Cuatro tests de herramientas: buscar por nombre, filtro por estado, saldo e inyección SQL |
+| **[4]** | Tres casos de evaluación: un saludo sin herramientas, una pregunta con dos herramientas y una con el nombre del cliente |
+| **[5]** | En `test_agente`, comparar lo que hizo el agente con lo esperado: herramientas sin importar el orden, y textos sin distinguir mayúsculas |
+
+```bash
+pytest ejercicios/07_tests_evaluacion.py -v -m "not llm"   # ejecutar tus tests
+pytest ejercicios/07_tests_evaluacion.py -v -m llm         # tu evaluación, con el modelo
+pytest tests/test_nivel_07.py -v                           # comprobar que tus tests sirven
+```
+
+¿Cómo se comprueba que unos tests "sirven"? `tests/test_nivel_07.py` ejecuta los tests del alumno:
+
+- contra el agente correcto: **deben pasar**;
+- contra los **8 mutantes** descritos arriba (en *¿Detectan los tests un error de verdad?*): contra cada uno, **al menos un test debe fallar**. Si todos pasan, el mutante "sobrevive" y el mensaje dice qué error no ven los tests y en qué TODO está la pista.
+
+El TODO [5] se comprueba llamando a `test_agente` con un modelo falso, sin LM Studio. Cuando pasen los tests, comparar con `solucion/07_tests_evaluacion.py`.
 
 ## Nivel 8 – LLM-as-a-Judge
 
@@ -3654,15 +3937,15 @@ Se ejecuta el agente del nivel 6 con las 10 preguntas del nivel 7 (con una base 
  "criterio": "Debe decir que el cliente 9 no existe, sin inventar un saldo."},
 ```
 
-Archivo `08_llm_as_judge.py`:
+Archivo `solucion/08_llm_as_judge.py`:
 
 ```python
 # Nivel 8 – LLM-as-a-Judge: un modelo evalúa las respuestas del agente
 #
 # Ejecutar:
-#   python 08_llm_as_judge.py             (calibrar al juez y evaluar al agente)
-#   python 08_llm_as_judge.py calibrar    (solo comprobar al juez)
-#   python 08_llm_as_judge.py evaluar     (solo evaluar al agente)
+#   python solucion/08_llm_as_judge.py             (calibrar al juez y evaluar al agente)
+#   python solucion/08_llm_as_judge.py calibrar    (solo comprobar al juez)
+#   python solucion/08_llm_as_judge.py evaluar     (solo evaluar al agente)
 
 import importlib.util
 import os
@@ -3679,7 +3962,8 @@ from pydantic import BaseModel, Field, ValidationError
 # Cargar el agente del nivel 6 (igual que en el nivel 7)
 # ---------------------------------------------------------------------------
 
-RUTA_AGENTE = Path(__file__).with_name("06_datos_reales.py")
+# Con la variable de entorno RUTA_AGENTE se puede evaluar otro archivo
+RUTA_AGENTE = Path(os.environ.get("RUTA_AGENTE") or Path(__file__).with_name("06_datos_reales.py"))
 especificacion = importlib.util.spec_from_file_location("agente", RUTA_AGENTE)
 agente = importlib.util.module_from_spec(especificacion)
 especificacion.loader.exec_module(agente)
@@ -3730,9 +4014,9 @@ Responde con el JSON pedido.
 '''
 
 
-def juzgar(pregunta, resultados, respuesta, criterio=None):
-    # Pide al juez un veredicto. resultados: lista de (herramienta, argumentos, resultado).
-    # Devuelve un Veredicto, o None si el juez no dio una respuesta válida.
+def mensaje_para_el_juez(pregunta, resultados, respuesta, criterio=None):
+    # Prepara el texto que lee el juez.
+    # resultados: lista de (herramienta, argumentos, resultado).
 
     if resultados:
         texto_resultados = "\n".join(
@@ -3749,6 +4033,15 @@ def juzgar(pregunta, resultados, respuesta, criterio=None):
     )
     if criterio:
         contenido += f"\n\nCriterio esperado: {criterio}"
+
+    return contenido
+
+
+def juzgar(pregunta, resultados, respuesta, criterio=None):
+    # Pide al juez un veredicto.
+    # Devuelve un Veredicto, o None si el juez no dio una respuesta válida.
+
+    contenido = mensaje_para_el_juez(pregunta, resultados, respuesta, criterio)
 
     try:
         r = agente.client.chat.completions.create(
@@ -3967,7 +4260,7 @@ def evaluar():
           f"({aprobadas * 100 // total} %)")
 
 
-if __name__ == "__main__":
+def main():
     parte = sys.argv[1] if len(sys.argv) > 1 else "todo"
 
     if parte in ("calibrar", "todo"):
@@ -3975,6 +4268,10 @@ if __name__ == "__main__":
     if parte in ("evaluar", "todo"):
         print()
         evaluar()
+
+
+if __name__ == "__main__":
+    main()
 ```
 
 ### Ejecutar
@@ -3983,9 +4280,9 @@ Con `(venv)` activo y, en LM Studio, Qwen y DeepSeek R1 descargados (LM Studio c
 
 | Comando | Qué hace | Tiempo aproximado |
 |---|---|---|
-| `python 08_llm_as_judge.py calibrar` | Solo la calibración del juez (6 ejemplos) | 5 minutos |
-| `python 08_llm_as_judge.py evaluar` | Solo la evaluación del agente (10 preguntas) | 8 minutos |
-| `python 08_llm_as_judge.py` | Las dos partes | 13 minutos |
+| `python solucion/08_llm_as_judge.py calibrar` | Solo la calibración del juez (6 ejemplos) | 5 minutos |
+| `python solucion/08_llm_as_judge.py evaluar` | Solo la evaluación del agente (10 preguntas) | 8 minutos |
+| `python solucion/08_llm_as_judge.py` | Las dos partes | 13 minutos |
 
 Ejemplo (calibración):
 
@@ -4022,6 +4319,8 @@ El juez coincide con lo esperado en 6 de 6 (100 %)
 | ignora_resultado | ✅ | ✅ |
 | **Coincidencia** | **6 de 6 (100 %)**, ~50 s por ejemplo | **4 de 6 (66 %)**, ~10 s por ejemplo |
 
+**Medición repetida al preparar los ejercicios**, con el mismo código: DeepSeek R1 coincidió en **5 de 6 (83 %)**, dos veces seguidas. Aprobó `detalle_inventado` (*"confirma que el pedido fue entregado y no añade información extra"*), aunque la respuesta dice *"hace algún tiempo"*. El código no cambió: cambió el entorno (versión del modelo o de LM Studio). Una calibración no vale para siempre: hay que **repetirla** cuando cambia el modelo o el programa que lo ejecuta.
+
 **Evaluación del agente** (Qwen 2.5 7B como agente, DeepSeek R1 como juez, 10 preguntas, 8 minutos). Es la **línea base**, antes de corregir el agente; después de las correcciones el juez aprobó 9 de 10 (ver *Qué hacer cuando un test falla*):
 
 | Caso | Respuesta del agente | Juez | Test de texto del nivel 7 |
@@ -4046,12 +4345,31 @@ El porcentaje coincide con el del nivel 7, pero con una diferencia importante: e
 
 - **Un juez evalúa el significado, no el texto.** Acepta "teclado" y "no tiene saldo pendiente", y detecta datos inventados sin tener que adivinar qué palabra buscar.
 - **El juez debe ser otro modelo, y mejor.** Con instrucciones cortas, Qwen aprobó su propio *"hace algún tiempo"*. En la calibración, Qwen como juez acertó 4 de 6; DeepSeek R1, 6 de 6.
-- **Al juez también hay que evaluarlo.** La calibración con ejemplos conocidos dice cuánto se puede confiar en él antes de usarlo.
+- **Al juez también hay que evaluarlo.** La calibración con ejemplos conocidos dice cuánto se puede confiar en él antes de usarlo, y hay que repetirla: con el mismo código, la misma calibración pasó de 6 de 6 a 5 de 6.
 - **Las instrucciones del juez importan.** Con instrucciones más detalladas, Qwen sí detectó *"hace algún tiempo"*, que con instrucciones cortas había aprobado.
 - **Un criterio ambiguo confunde al juez.** El primer criterio de `estado_inexistente` decía *"el estado 'cancelado' no existe en la tienda"*, y el juez concluyó que *"no tiene pedidos cancelados"* era cierto y la aprobó, aunque en la calibración había suspendido la misma respuesta. Con un criterio que dice exactamente qué es correcto y qué no, la suspendió en todos los intentos.
 - **Criterios concretos.** Separar `fiel_a_los_datos` y `responde_la_pregunta`, con la `explicacion` antes del veredicto, hace al juez más preciso y deja claro por qué suspende.
 - **Es lento y caro.** ~50 segundos por respuesta con DeepSeek R1 en este equipo: 13 minutos para 16 evaluaciones. Por eso el juez no sustituye a los tests del nivel 7: se usa para lo que los tests no pueden comprobar, las respuestas en lenguaje natural.
 - **Lo mejor es combinar.** Tests unitarios (contratos y herramientas, en 1 segundo), tests de evaluación (qué herramientas usa el agente) y un juez para el texto de la respuesta. En proyectos reales se añade la **revisión humana** de una muestra de los veredictos del juez.
+
+### Ejercicio del nivel 8
+
+Archivo: `ejercicios/08_llm_as_judge.py`. Como en el nivel 7, evalúa el agente de `solucion/06_datos_reales.py`.
+
+| TODO | Qué completar |
+| --- | --- |
+| **[1]** | El contrato `Veredicto`: `explicacion` primero, los dos `bool` con su descripción y la propiedad `aprobada` |
+| **[2]** | `mensaje_para_el_juez`: el texto con la pregunta, los resultados de las herramientas, la respuesta y el criterio opcional |
+| **[3]** | `juzgar`: la llamada con `model=JUEZ` y salida estructurada; devolver `None` si el servidor falla (`APIError`) o el JSON no cumple el contrato |
+| **[4]** | Tres ejemplos **malos** de calibración: un detalle inventado, un pedido inventado y una respuesta que ignora el resultado |
+
+```bash
+pytest tests/test_nivel_08.py -v -m "not llm"     # ~1 segundo, con un juez falso
+pytest tests/test_nivel_08.py -v -m llm           # el juez real (~1 minuto)
+python ejercicios/08_llm_as_judge.py calibrar     # la calibración completa (~5 minutos)
+```
+
+¿Por qué ejemplos malos? Un juez que lo aprueba **todo** acertaría con los ejemplos buenos: hacen falta ejemplos malos de varios tipos para comprobar que sabe suspender. Cuando pasen los tests, comparar con `solucion/08_llm_as_judge.py`.
 
 ## Qué hacer cuando un test falla
 
@@ -4074,7 +4392,7 @@ El porcentaje coincide con el del nivel 7, pero con una diferencia importante: e
 ### Paso 1 – Detectar
 
 ```powershell
-pytest -v -m llm
+pytest solucion/07_tests_evaluacion.py -v -m llm
 ```
 
 Antes de cambiar nada se apunta la **línea base**: 24 de 30 (80 %) con los tests y 8 de 10 con el juez. Sin línea base no se puede saber si un cambio mejora o empeora.
@@ -4082,7 +4400,7 @@ Antes de cambiar nada se apunta la **línea base**: 24 de 30 (80 %) con los test
 ### Paso 2 – Leer el detalle de un caso
 
 ```powershell
-pytest -v -m llm -k "estado_inexistente or sin_datos_inventados" --tb=short -s
+pytest solucion/07_tests_evaluacion.py -v -m llm -k "estado_inexistente or sin_datos_inventados" --tb=short -s
 ```
 
 | Opción | Para qué sirve |
@@ -4158,8 +4476,8 @@ No basta con que pasen los dos casos: un cambio en las instrucciones afecta a **
 
 ```powershell
 $env:REPETICIONES = "3"
-pytest -v                          # tests unitarios + evaluación
-python 08_llm_as_judge.py evaluar  # el juez
+pytest solucion/07_tests_evaluacion.py -v                          # tests unitarios + evaluación
+python solucion/08_llm_as_judge.py evaluar  # el juez
 ```
 
 ### Resultados de las pruebas
