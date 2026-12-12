@@ -183,6 +183,39 @@ Antes de la opción B, guarda tus cambios con un commit (o descártalos con `git
 
 `venv/` y `tienda.db` (la base de datos del nivel 6) no se guardan en git: están en `.gitignore`.
 
+## Cómo usar un asistente de IA para aprender
+
+Puedes resolver los ejercicios con ayuda de Claude, Copilot u otro asistente. Úsalo como **tutor**, no para que complete los `TODO` por ti: si los completa él, los tests quedan en verde, pero no habrás aprendido a construir el agente.
+
+El repositorio incluye un [`AGENTS.md`](AGENTS.md) (y un [`CLAUDE.md`](CLAUDE.md) que lo carga, para Claude Code) que les indica a los asistentes que te guíen con pistas en lugar de darte la solución.
+
+**Una buena forma de trabajar:**
+
+1. Intenta el `TODO` por tu cuenta, con su comentario y su pista.
+2. Si te trabas, pide una **pista**, no la solución.
+3. Cuando pase el test, pide una **revisión** de tu código.
+4. Ejecuta tu archivo con LM Studio para verlo funcionar con el modelo real.
+5. Al final, compara con `solucion/` (ver *Trabaja con git*).
+
+**Ejemplos de lo que puedes pedirle:**
+
+| Para… | Pídele algo como… |
+| --- | --- |
+| Resolver un error de entorno | *"`python ejercicios/00_probar_conexion.py` me da `Connection error`, ¿qué pasa?"* |
+| Entender un TODO | *"¿Qué me pide el `TODO [2]` del nivel 1? Explícamelo sin darme el código"* |
+| Destrabarte | *"Dame una pista para el `TODO [3]` del nivel 5, sin la solución"* |
+| Leer un fallo | *"Explícame esta salida de `pytest tests/test_nivel_03.py`: ¿qué significa la línea con `E`?"* |
+| Entender un concepto | *"¿Por qué el contrato usa `StrictInt` y no `int`?"* |
+| Revisar tu trabajo | *"Revisa mi `TODO [4]` del nivel 6: ¿es seguro frente a inyección SQL?"* |
+| Nivel 7: un mutante sobrevive | *"El mutante `sin_filtro_estado` sobrevive: ¿qué comportamiento no estoy probando?"* |
+| Comparar con la solución | *"Explícame las diferencias de `git diff --no-index ejercicios/01_agente_basico.py solucion/01_agente_basico.py`"* |
+
+**Evita:**
+
+- Pedir "completa todos los TODO del nivel".
+- Aceptar código que no sabrías explicar línea por línea.
+- Pedirle que copie el archivo de `solucion/`: para eso está la comparación del final.
+
 ## Comandos útiles
 
 Tests de verificación de los ejercicios:

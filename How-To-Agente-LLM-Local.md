@@ -209,6 +209,35 @@ Antes de la opción B, hay que guardar los cambios con un commit (o descartarlos
 
 `venv/` y `tienda.db` (la base de datos del nivel 6) no se guardan en git: están en `.gitignore`.
 
+### Usar un asistente de IA como tutor
+
+Los ejercicios se pueden resolver con ayuda de Claude, Copilot u otro asistente, usándolo como **tutor**: que dé pistas, no que complete los `TODO`. Si los completa él, los tests quedan en verde, pero no se aprende a construir el agente.
+
+El repositorio incluye un archivo `AGENTS.md` (y un `CLAUDE.md` que lo carga, para Claude Code) que les indica a los asistentes que guíen con pistas en lugar de dar la solución.
+
+| Paso | Qué hacer |
+| --- | --- |
+| **[1]** | Intentar el `TODO` sin ayuda, con su comentario y su pista |
+| **[2]** | Si hay un atasco, pedir una **pista**, no la solución |
+| **[3]** | Cuando pase el test, pedir una **revisión** del código |
+| **[4]** | Ejecutar el archivo con LM Studio para verlo funcionar con el modelo real |
+| **[5]** | Al final, comparar con `solucion/` (ver *Trabajar con git*) |
+
+**Ejemplos de lo que se le puede pedir:**
+
+| Para… | Pídele algo como… |
+| --- | --- |
+| Resolver un error de entorno | *"`python ejercicios/00_probar_conexion.py` me da `Connection error`, ¿qué pasa?"* |
+| Entender un TODO | *"¿Qué me pide el `TODO [2]` del nivel 1? Explícamelo sin darme el código"* |
+| Destrabarte | *"Dame una pista para el `TODO [3]` del nivel 5, sin la solución"* |
+| Leer un fallo | *"Explícame esta salida de `pytest tests/test_nivel_03.py`: ¿qué significa la línea con `E`?"* |
+| Entender un concepto | *"¿Por qué el contrato usa `StrictInt` y no `int`?"* |
+| Revisar tu trabajo | *"Revisa mi `TODO [4]` del nivel 6: ¿es seguro frente a inyección SQL?"* |
+| Nivel 7: un mutante sobrevive | *"El mutante `sin_filtro_estado` sobrevive: ¿qué comportamiento no estoy probando?"* |
+| Comparar con la solución | *"Explícame las diferencias de `git diff --no-index ejercicios/01_agente_basico.py solucion/01_agente_basico.py`"* |
+
+**Evitar:** pedir "completa todos los TODO del nivel", aceptar código que no se sabría explicar línea por línea, o pedir que copie el archivo de `solucion/`.
+
 ## Archivos del proyecto
 
 Los archivos `.py` están numerados en el orden en que se usan en la guía. El número coincide con el **nivel**. Cada uno está dos veces: resuelto en `solucion/` y con huecos en `ejercicios/`; su test de verificación es `tests/test_nivel_XX.py`:
@@ -229,6 +258,7 @@ Los archivos `.py` están numerados en el orden en que se usan en la guía. El n
 | `solucion/conftest.py`       | 7     | Añade al final de pytest el resumen con el porcentaje de aciertos (copia en `ejercicios/`) | Parte 3  |
 | `08_llm_as_judge.py`         | 8     | Un modelo (DeepSeek R1) juzga las respuestas del agente                | Parte 3  |
 | `tests/conftest.py`          | –    | Carga tu archivo en los tests de verificación y simula el modelo (cliente falso) | – |
+| `AGENTS.md` y `CLAUDE.md`    | –    | Instrucciones para que los asistentes de IA actúen como tutores                | Usar un asistente de IA como tutor |
 
 ---
 
