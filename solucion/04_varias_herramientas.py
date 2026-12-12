@@ -235,26 +235,32 @@ def elegir_herramienta(pregunta):
 ## Programa principal desde la línea de comandos: pide una pregunta, llama al modelo y ejecuta la herramienta elegida.
 ##==================================================================================================================##
 
-pregunta = input("Pregunta: ")
+def main():
 
-decision = elegir_herramienta(pregunta)
+    pregunta = input("Pregunta: ")
 
-print()
+    decision = elegir_herramienta(pregunta)
 
-if decision is None:
-    print(f"El modelo no dio una respuesta válida en {MAX_INTENTOS} intentos.")
+    print()
 
-elif decision.herramienta == "ninguna":
-    print("No tengo una herramienta para responder esa pregunta.")
+    if decision is None:
+        print(f"El modelo no dio una respuesta válida en {MAX_INTENTOS} intentos.")
 
-else:
-    funcion, contrato = HERRAMIENTAS[decision.herramienta]
+    elif decision.herramienta == "ninguna":
+        print("No tengo una herramienta para responder esa pregunta.")
 
-    # Se construye la entrada de la herramienta con SU contrato
-    # (todos los campos de la decisión menos "herramienta")
-    entrada = contrato(**decision.model_dump(exclude={"herramienta"}))
+    else:
+        funcion, contrato = HERRAMIENTAS[decision.herramienta]
 
-    print(f"Herramienta: {decision.herramienta}")
-    print(f"Entrada:     {entrada.model_dump()}")
-    print("Resultado:")
-    print(funcion(entrada))
+        # Se construye la entrada de la herramienta con SU contrato
+        # (todos los campos de la decisión menos "herramienta")
+        entrada = contrato(**decision.model_dump(exclude={"herramienta"}))
+
+        print(f"Herramienta: {decision.herramienta}")
+        print(f"Entrada:     {entrada.model_dump()}")
+        print("Resultado:")
+        print(funcion(entrada))
+
+
+if __name__ == "__main__":
+    main()
