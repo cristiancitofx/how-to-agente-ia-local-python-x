@@ -3,7 +3,7 @@
 #
 # Objetivo:  en lugar de "responde solo el número", el servidor obliga al
 #            modelo a responder con un JSON que cumple un contrato.
-# Enunciado: How-To-Guia-Agente-LLM-Local.md → Parte 3 → Nivel 2 → Ejercicio del nivel 2
+# Enunciado: How-To-Agente-LLM-Local.md → Parte 3 → Nivel 2 → Ejercicio del nivel 2
 #
 # Completa los TODO [1] a [3] y después:
 #   Comprueba:  pytest tests/test_nivel_02.py -v

@@ -3,7 +3,7 @@
 #
 # Objetivo:  el LLM extrae el número de cliente de una pregunta, un contrato
 #            (Pydantic) lo valida y una herramienta busca al cliente.
-# Enunciado: How-To-Guia-Agente-LLM-Local.md → Parte 3 → Nivel 1 → Ejercicio del nivel 1
+# Enunciado: How-To-Agente-LLM-Local.md → Parte 3 → Nivel 1 → Ejercicio del nivel 1
 #
 # Completa los TODO [1] a [4] y después:
 #   Comprueba:  pytest tests/test_nivel_01.py -v

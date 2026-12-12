@@ -30,7 +30,7 @@ Usuario ── "¿Qué pedidos tiene Ana?" ──▶ LLM ── pide una herrami
 
 ## Contenido
 
-La guía completa está en **[How-To-Guia-Agente-LLM-Local.md](How-To-Guia-Agente-LLM-Local.md)**:
+La guía completa está en **[How-To-Agente-LLM-Local.md](How-To-Agente-LLM-Local.md)**:
 
 - **Parte 1 – Preparar el entorno:** Python, LM Studio, entorno virtual, dependencias y depuración en VS Code.
 - **Parte 2 – Conceptos:** LLM y modelos, mensajes y roles, contrato, herramienta, flujo de trabajo con LLM frente a agente, y etapas y buenas prácticas para construirlos.
@@ -49,7 +49,7 @@ tests/        ← un test de verificación por nivel: te dice qué TODO falta o 
 
 Para cada nivel:
 
-1. Lee el nivel en [la guía](How-To-Guia-Agente-LLM-Local.md) y abre su archivo en `ejercicios/`. La sección *Ejercicio* del final de cada nivel resume qué completar.
+1. Lee el nivel en [la guía](How-To-Agente-LLM-Local.md) y abre su archivo en `ejercicios/`. La sección *Ejercicio* del final de cada nivel resume qué completar.
 2. Completa los `TODO` en orden. Cada uno trae una pista.
 3. Comprueba tu código: `pytest tests/test_nivel_01.py -v`. Cada fallo indica el TODO que hay que revisar.
 4. Ejecútalo: `python ejercicios/01_agente_basico.py`.

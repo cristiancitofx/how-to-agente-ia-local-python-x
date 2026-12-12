@@ -4,7 +4,7 @@
 # Objetivo:  si la respuesta del modelo no cumple el contrato, no rendirse:
 #            devolverle el error de validación y pedirle que lo corrija
 #            (autocorrección), hasta MAX_INTENTOS veces.
-# Enunciado: How-To-Guia-Agente-LLM-Local.md → Parte 3 → Nivel 3 → Ejercicio del nivel 3
+# Enunciado: How-To-Agente-LLM-Local.md → Parte 3 → Nivel 3 → Ejercicio del nivel 3
 #
 # Completa los TODO [1] a [3] y después:
 #   Comprueba:  pytest tests/test_nivel_03.py -v
