@@ -112,6 +112,7 @@ Archivos de apoyo: `requirements.txt`, `pytest.ini`, `tests/conftest.py` (carga 
   - `deepseek-r1-distill-qwen-14b` (el juez, nivel 8)
   - opcional: `llama-3.2-3b-instruct`, para comparar en los niveles 1 a 5
 - **16 GB de RAM o más** recomendados (8 GB alcanzan para Llama 3.2 3B, pero no para el juez)
+- **15 GB libres en disco** para el curso completo: Qwen ocupa ~4,7 GB y DeepSeek ~8,4 GB (con 10 GB alcanza para los niveles 0 a 7)
 
 ## Empieza ahora
 

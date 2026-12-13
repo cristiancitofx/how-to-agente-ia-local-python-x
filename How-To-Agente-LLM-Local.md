@@ -270,7 +270,9 @@ Los archivos `.py` están numerados en el orden en que se usan en la guía. El n
 | ----- | ------------------ | --------------------------------- |
 | CPU   | Intel i5 / Ryzen 5 | Intel i7 / Ryzen 7 / Snapdragon X |
 | RAM   | 8 GB               | 16 GB o más                      |
-| Disco | 10 GB libres       | SSD                               |
+| Disco | 10 GB libres (niveles 0 a 7) | SSD con 15 GB libres (curso completo) |
+
+El curso completo usa dos modelos: Qwen 2.5 7B Instruct como agente (~4,7 GB) y, en el nivel 8, DeepSeek R1 Distill Qwen 14B como juez (~8,4 GB). Juntos ocupan unos 13 GB; con 10 GB libres alcanza para los niveles 0 a 7.
 
 La RAM decide qué modelo conviene usar:
 
